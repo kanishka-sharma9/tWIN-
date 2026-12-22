@@ -10,6 +10,8 @@ E03-S01 added `FileName`, `Alter` and `FolderName` in `backend/src/twin/domain/n
 
 E03-S02 added file identity in migration 0004. Use `uow.files.find_conflicts(vault_id, pairs)` with a collection of `(FileName, Alter)` tuples. The result maps matching pairs to `FileConflict` with file ID, display values and a root-inclusive folder path. `uow.files.add(file)` inserts a `FileIdentity` in the caller's transaction. The partial index `uq_files_live_pair` protects live rows. A conflict raises `PairTaken` even when another transaction wins after the initial check. Bytes and upload routes come later. If a disposable pre-release database contains files created with case-folded keys, recreate it before testing this revision. Migration 0004 does not rewrite existing keys.
 
+E03-S03 adds bearer-authenticated `POST /api/files/pair-availability`. Send `{"pairs":[{"name":"Report.pdf","alter":"April"}]}` with 1 to 100 pairs. Each entry in `results` has `available`, `reason` and `conflict`. All copies of a normalized duplicate get `duplicate_in_request` before any stored conflict is considered. Only `pair_taken` includes the file ID, name, alter and folder path. This check never reserves a pair. Handle `PairTaken` on the actual write.
+
 ## What is being built
 
 **tWIN!!** (D-047): a web-first, fully responsive file explorer in which every file has a Name and an **Alter** (a second, user-typed name). The (name, alter) pair must be unique across a user's vault using case-sensitive NFC keys. The folder plays no part. Planned stack: FastAPI + PostgreSQL (Docker Compose), structured as ports and adapters, with file bytes stored in PostgreSQL and JWT login, plus a Vite + React + TypeScript + Tailwind/shadcn frontend.
