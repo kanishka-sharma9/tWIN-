@@ -160,6 +160,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/files/pair-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pair Availability
+         * @description Check pairs in input order without reserving them.
+         *
+         *     All occurrences of a normalized duplicate are marked duplicate_in_request,
+         *     even when that pair is taken. Other conflicts include the live file's location.
+         */
+        post: operations["pair_availability_api_files_pair_availability_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -181,6 +204,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Availability */
+        Availability: {
+            /** Available */
+            available: boolean;
+            conflict: components["schemas"]["FileConflict"] | null;
+            /** Reason */
+            reason: ("pair_taken" | "duplicate_in_request") | null;
+        };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
             /**
@@ -218,6 +249,20 @@ export interface components {
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
         };
+        /** FileConflict */
+        FileConflict: {
+            /** Alter */
+            alter: string;
+            /**
+             * File Id
+             * Format: uuid
+             */
+            file_id: string;
+            /** Folder Path */
+            folder_path: string;
+            /** Name */
+            name: string;
+        };
         /** Health */
         Health: {
             /**
@@ -240,6 +285,29 @@ export interface components {
              * Format: password
              */
             password: string;
+        };
+        /** PairAvailabilityRequest */
+        PairAvailabilityRequest: {
+            /** Pairs */
+            pairs: components["schemas"]["PairInput"][];
+        };
+        /** PairAvailabilityResponse */
+        PairAvailabilityResponse: {
+            /** Results */
+            results: components["schemas"]["Availability"][];
+        };
+        /** PairInput */
+        PairInput: {
+            /**
+             * Alter
+             * @description User-supplied alter, 1 to 100 characters after trimming.
+             */
+            alter: string;
+            /**
+             * Name
+             * @description File name including extension, 1 to 255 characters after trimming.
+             */
+            name: string;
         };
         /** Providers */
         Providers: {
@@ -1143,6 +1211,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Method Not Allowed */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    pair_availability_api_files_pair_availability_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PairAvailabilityRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PairAvailabilityResponse"];
                 };
             };
             /** @description Bad Request */
