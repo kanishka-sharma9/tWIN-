@@ -3,7 +3,17 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, MetaData, Text, func, text
+from sqlalchemy import (
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    MetaData,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 # Constraint names are fixed now because renaming unique indexes later is painful.
@@ -48,6 +58,7 @@ class VaultRow(Base):
 class FolderRow(Base):
     __tablename__ = "folders"
     __table_args__ = (
+        UniqueConstraint("vault_id", "id", name="uq_folders_vault_id_id"),
         # Exactly one root (parent_id is null) per vault.
         Index(
             "uq_folders_vault_id_root",
@@ -82,3 +93,32 @@ class RefreshTokenRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class FileRow(Base):
+    __tablename__ = "files"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["vault_id", "folder_id"], ["folders.vault_id", "folders.id"]
+        ),
+        Index(
+            "uq_files_live_pair",
+            "vault_id",
+            "name_key",
+            "alter_key",
+            unique=True,
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    vault_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("vaults.id"))
+    folder_id: Mapped[uuid.UUID]
+    name: Mapped[str] = mapped_column(Text)
+    alter: Mapped[str] = mapped_column(Text)
+    name_key: Mapped[str] = mapped_column(Text)
+    alter_key: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
