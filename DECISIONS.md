@@ -70,6 +70,7 @@ Every product and technical decision for the dual-name file explorer, with the o
 | D-063 | E02-S07 build choices: change-password order of checks, kept session, shared limiter, Swagger bearer | Proposed |
 | D-064 | E02-S08 build choices: set-password reads, errors and help | Proposed |
 | D-065 | E02-S06 build choices: auth state, routes, messages and dev proxy | Proposed |
+| D-066 | E03 validation and pair availability | Proposed |
 
 ---
 
@@ -587,7 +588,7 @@ issues/  DECISIONS.md  FLOWS.md  CLAUDE.md
 - **Comparison key:** Unicode NFC normalisation, then case-folding.
 - **Folders:** sibling names are compared with the same case-insensitive key as files (extends D-005 to folders).
 
-The 100-character maximum for alters is still an open question in E03-S01.
+E03-S01 uses the accepted 100-character limit. See D-066 for edge cases.
 
 **Options considered**
 
@@ -1057,3 +1058,13 @@ Gaps that no earlier decision covered, put to the owner on 2026-11-11.
 - Moving the health page to `/health` (chosen, `/` is now the vault); keeping it on `/` for signed-out visitors (mixes two purposes).
 
 **Consequences:** E08-S01 replaces `AppShell` and `Home` and keeps the guards. Deployment behind a proxy must keep the browser `Host` (or the same origin) for refresh and logout to pass the CSRF check.
+
+### D-066 E03 validation and pair availability
+
+**Status** Proposed for E03
+
+- Preserve typed display text, including leading spaces. Reject trailing whitespace and dots before trimming. This makes mistakes visible while comparison still ignores leading whitespace. Check controls on raw input. Count Unicode code points after trimming. Allow emoji and device basenames such as CON under D-032. Platform-specific download handling remains a separate concern.
+- Return a stable domain code per field plus a reason per rule. Batch input errors keep the shared 422 envelope and identify the offending row and field.
+- One authenticated POST accepts 1–100 pairs, including singleton batches. Returning results in input order keeps bulk callers simple. A GET per pair would cost more round trips and expose names in URLs.
+- Report all normalized duplicates before considering stored conflicts. This directs users to fix the batch first. For a unique taken pair return the file ID, display name and alter, and a slash-separated folder path beginning with the vault root name. Always scope each path segment to the caller's vault.
+- A check never reserves a pair. The live-row unique index decides racing writes. A reservation would add expiry and cleanup state.
