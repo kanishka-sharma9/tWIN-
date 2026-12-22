@@ -1,6 +1,7 @@
 from types import TracebackType
 from typing import Protocol, Self
 
+from twin.application.ports.file_repository import FileRepository
 from twin.application.ports.refresh_token_repository import RefreshTokenRepository
 from twin.application.ports.user_repository import UserRepository
 from twin.application.ports.vault_repository import VaultRepository
@@ -8,6 +9,9 @@ from twin.application.ports.vault_repository import VaultRepository
 
 class UnitOfWork(Protocol):
     """One transaction. Leaving the block without `commit()` rolls everything back."""
+
+    @property
+    def files(self) -> FileRepository: ...
 
     @property
     def users(self) -> UserRepository: ...

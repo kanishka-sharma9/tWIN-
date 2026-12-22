@@ -1,19 +1,29 @@
+from collections.abc import Collection
 from datetime import datetime
 from types import TracebackType
 from typing import Self
 from uuid import UUID
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from twin.adapters.persistence.models import (
+    FileRow,
     FolderRow,
     RefreshTokenRow,
     UserRow,
     VaultRow,
 )
 from twin.domain.email import Email
+from twin.domain.files import (
+    FileConflict,
+    FileIdentity,
+    FolderNotFound,
+    Pair,
+    PairTaken,
+)
+from twin.domain.names import Alter, FileName
 from twin.domain.session import RefreshToken
 from twin.domain.vault import CurrentVault, EmailTaken, Folder, User, Vault
 
@@ -192,11 +202,93 @@ class SqlVaultRepository:
         return _folder(row) if row else None
 
 
+class SqlFileRepository:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def find_conflicts(
+        self, vault_id: UUID, pairs: Collection[Pair]
+    ) -> dict[Pair, FileConflict]:
+        keys = {(name.key, alter.key) for name, alter in pairs}
+        if not keys:
+            return {}
+        rows = self._session.scalars(
+            select(FileRow).where(
+                FileRow.vault_id == vault_id,
+                FileRow.deleted_at.is_(None),
+                tuple_(FileRow.name_key, FileRow.alter_key).in_(keys),
+            )
+        )
+        files = [
+            FileIdentity(
+                row.id,
+                vault_id,
+                row.folder_id,
+                FileName(row.name),
+                Alter(row.alter),
+                row.created_at,
+            )
+            for row in rows
+        ]
+        folders = self._ancestors(vault_id, {file.folder_id for file in files})
+        return {file.pair: FileConflict.locate(file, folders) for file in files}
+
+    def _ancestors(self, vault_id: UUID, ids: set[UUID]) -> dict[UUID, Folder]:
+        # One query per level across the batch, even when files share ancestors.
+        folders: dict[UUID, Folder] = {}
+        while ids:
+            rows = self._session.scalars(
+                select(FolderRow).where(
+                    FolderRow.vault_id == vault_id, FolderRow.id.in_(ids)
+                )
+            )
+            parents: set[UUID] = set()
+            for row in rows:
+                folders[row.id] = _folder(row)
+                if row.parent_id is not None:
+                    parents.add(row.parent_id)
+            ids = parents - folders.keys()
+        return folders
+
+    def add(self, file: FileIdentity) -> FileIdentity:
+        if (
+            SqlVaultRepository(self._session).get_folder(file.vault_id, file.folder_id)
+            is None
+        ):
+            raise FolderNotFound("Folder not found.")
+        conflict = self.find_conflicts(file.vault_id, [file.pair]).get(file.pair)
+        if conflict:
+            raise PairTaken(conflict)
+
+        row = FileRow(
+            id=file.id,
+            vault_id=file.vault_id,
+            folder_id=file.folder_id,
+            name=file.name.value,
+            alter=file.alter.value,
+            name_key=file.name.key,
+            alter_key=file.alter.key,
+            created_at=file.created_at,
+        )
+        try:
+            # Roll back just the failed INSERT before looking up a concurrent winner.
+            with self._session.begin_nested():
+                self._session.add(row)
+                self._session.flush()
+        except IntegrityError as error:
+            if _constraint(error) != "uq_files_live_pair":
+                raise
+            winner = self.find_conflicts(file.vault_id, [file.pair]).get(file.pair)
+            raise PairTaken(winner) from error
+        return file
+
+
 class SqlUnitOfWork:
     """One database transaction; closing it without `commit()` rolls back."""
 
     def __init__(self, session_factory: sessionmaker[Session]) -> None:
         self._session = session_factory()
+        self.files = SqlFileRepository(self._session)
         self._users = SqlUserRepository(self._session)
         self._vaults = SqlVaultRepository(self._session)
         self._refresh_tokens = SqlRefreshTokenRepository(self._session)
