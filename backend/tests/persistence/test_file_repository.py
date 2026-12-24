@@ -35,6 +35,25 @@ def seed(session: Session) -> FileIdentity:
     return FileIdentity(uuid4(), vault, root, FileName("Café.pdf"), Alter("April"), NOW)
 
 
+def test_case_distinct_pairs_preserve_case_and_trim_alter(db_session: Session) -> None:
+    first = seed(db_session)
+    files = SqlFileRepository(db_session)
+    lower_name = replace(first, id=uuid4(), name=FileName("café.pdf"))
+    lower_alter = replace(first, id=uuid4(), alter=Alter("april  "))
+    for file in (first, lower_name, lower_alter):
+        files.add(file)
+
+    pairs = [first.pair, lower_name.pair, (first.name, Alter("april"))]
+    assert files.find_conflicts(first.vault_id, pairs) == {
+        first.pair: FileConflict(first.id, "Café.pdf", "April", "Home"),
+        lower_name.pair: FileConflict(lower_name.id, "café.pdf", "April", "Home"),
+        lower_alter.pair: FileConflict(lower_alter.id, "Café.pdf", "april", "Home"),
+    }
+    row = db_session.get(FileRow, lower_alter.id)
+    assert row is not None
+    assert (row.name_key, row.alter_key, row.alter) == ("Café.pdf", "april", "april")
+
+
 def test_pair_combinations_and_precheck_across_folders(db_session: Session) -> None:
     root = seed(db_session)
     docs = FolderRow(
