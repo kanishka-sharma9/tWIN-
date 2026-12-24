@@ -51,16 +51,29 @@ test("check pairs through Swagger UI", async ({ page, request }, info) => {
 		return result.json();
 	};
 
-	const body = await execute(
+	const free = { available: true, reason: null, conflict: null };
+	const variants = await execute(
 		[
+			{ name: "notes.txt", alter: "draft" },
+			{ name: "notes.txt", alter: "Draft" },
+			{ name: "Notes.txt", alter: "draft" },
 			{ name: "Notes.txt", alter: "Draft" },
-			{ name: "report.pdf", alter: "APRIL" },
-			{ name: "Budget", alter: "Q2" },
-			{ name: "BUDGET", alter: "q2" },
 		],
 		200,
 	);
-	const free = { available: true, reason: null, conflict: null };
+	expect(variants.results).toEqual([free, free, free, free]);
+	await expect(live).toContainText("available");
+	await live.screenshot({ path: info.outputPath("case-variants.png") });
+
+	const body = await execute(
+		[
+			{ name: "Report.pdf", alter: "April  " },
+			{ name: "report.pdf", alter: "April" },
+			{ name: "Budget", alter: "Q2" },
+			{ name: "Budget", alter: "Q2" },
+		],
+		200,
+	);
 	const duplicate = {
 		available: false,
 		reason: "duplicate_in_request",
@@ -77,8 +90,8 @@ test("check pairs through Swagger UI", async ({ page, request }, info) => {
 		},
 	};
 	expect(body.results).toEqual([
-		free,
 		seeded ? taken : free,
+		free,
 		duplicate,
 		duplicate,
 	]);
@@ -97,8 +110,25 @@ test("check pairs through Swagger UI", async ({ page, request }, info) => {
 		await live.screenshot({ path: info.outputPath("duplicates.png") });
 	}
 
+	const uppercase = await execute(
+		[{ name: "Report.PDF", alter: "April" }],
+		422,
+	);
+	expect(uppercase.error.code).toBe("validation_error");
+	await expect(live).toContainText("uppercase_extension");
+	await live.screenshot({ path: info.outputPath("uppercase.png") });
+
 	const invalid = await execute([{ name: "Report.pdf", alter: "" }], 422);
 	expect(invalid.error.code).toBe("validation_error");
 	await expect(live).toContainText("pairs.0.alter");
 	await live.screenshot({ path: info.outputPath("invalid.png") });
+
+	await page.unroute(api + path);
+	const unauthorized = await execute(
+		[{ name: "Report.pdf", alter: "April" }],
+		401,
+	);
+	expect(unauthorized.error.code).toBe("unauthorized");
+	await expect(live).toContainText("unauthorized");
+	await live.screenshot({ path: info.outputPath("unauthorized.png") });
 });
