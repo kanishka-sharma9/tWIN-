@@ -178,12 +178,13 @@ Decisions: D-002, D-005, D-006, D-027, D-032. Stories: E03-S01, E03-S02, E03-S03
 flowchart TD
     IN["Name and alter as typed"] --> V{"Valid length and characters?"}
     V -- no --> E1["Reject: invalid_name or invalid_alter"]
-    V -- yes --> K["Build keys: trim, Unicode NFC, case-fold"]
+    V -- yes --> K["Build case-sensitive NFC keys after removing trailing Alter spaces"]
     K --> Q{"Live file in this vault with the same name key and alter key?"}
     Q -- yes --> E2["Reject: pair_taken, with the other file's location"]
     Q -- no --> OK["Proceed. The unique index is the final guard on write"]
 ```
 
+- Ask the user to remove leading spaces from either field. Reject trailing file spaces and uppercase extension letters. Remove trailing Alter spaces automatically before validating the pair.
 - Same name with a different alter passes. Same alter with a different name passes.
 - Files in the bin are not live, so they do not block a pair (D-008).
 - The folder plays no part.
@@ -262,7 +263,7 @@ Decisions: D-002, D-005. Stories: E05-S05, E08-S07.
 2. The web app checks the new pair as the user types.
 3. The API validates, rebuilds the keys and updates the row.
 4. If another live file holds the new pair, the response is `pair_taken` with that file's location, and the edit stays open.
-5. Changing only the capitalisation of a file's own name or alter always succeeds, because the keys do not change.
+5. A case-only rename changes the pair. Check it against other live files and reject uppercase letters in the extension.
 
 ### 5.5 Move
 
@@ -361,7 +362,7 @@ Decisions: D-003, D-033. Stories: E07-S01, E08-S12.
 Decisions: D-002, D-033. Stories: E07-S02, E08-S12.
 
 1. The user either opens the Go-to dialog and fills its two fields, Name and Alter, or types `name | alter` in the search box.
-2. The API looks up the exact pair, ignoring case. At most one live file can match.
+2. The API looks up the exact case-sensitive pair. At most one live file can match.
 3. On a match the web app opens the containing folder and selects the file.
 4. With no match the dialog, or the search box, says so and stays open.
 

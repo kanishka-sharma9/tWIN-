@@ -14,11 +14,12 @@ Names and alters are validated and compared identically everywhere.
 
 - Add framework-free `FileName`, `Alter`, and `FolderName` value objects under
   `backend/src/twin/domain/`.
-- File and folder names accept 1–255 characters after trimming; alters accept
-  1–100. Reject control characters, `\\ / : * ? " < > |`, and values ending in a
-  space or dot. Preserve capitalization and extension in the display value.
-- Build the comparison key with Unicode NFC normalization, then case-folding,
-  after trimming surrounding whitespace. The key is used for equality/lookups.
+- File names accept 1–255 characters. Reject leading and trailing whitespace,
+  final dots and uppercase extension letters. Keep the stem case.
+- Alters accept 1–100 characters. Reject leading whitespace, strip trailing
+  whitespace automatically, then reject a final dot. Preserve case.
+- Both reject raw controls and forbidden characters per D-032. Compare
+  case-sensitive Unicode NFC keys. Folder rules remain unchanged.
 - Use stable errors `invalid_name`, `invalid_alter`, and `invalid_folder_name`,
   with field and reason details suitable for the shared API error shape.
 
@@ -26,27 +27,25 @@ Names and alters are validated and compared identically everywhere.
 
 - **AC1:** Valid values can be constructed and retain display text and a
   deterministic comparison key.
-- **AC2:** Case variants and composed/decomposed Unicode variants produce the
-  same key; different extensions remain different names.
-- **AC3:** Blank, over-limit, control, forbidden-character, and trailing-dot/
-  space inputs cannot be constructed and return the correct stable error.
+- **AC2:** A case change to either field produces a distinct pair. NFC
+  equivalents still match. Folder names still compare without regard to case.
+- **AC3:** Invalid inputs produce a stable field error with a reason.
 
 ## Value contract
 
-Each immutable value exposes the original display text and a key. For equality and
-hashing compare keys within one value type. Check raw input for controls and
-trailing whitespace or dots. Count Unicode code points after trimming. Leading
-spaces remain visible. Emoji and device basenames such as CON are allowed.
-Errors derive from DomainError and carry field and reason. No HTTP or UI change.
+Expose immutable display text and a key. Equality and hashing use the key
+within one value type. Strip trailing Alter whitespace from display and key.
+No HTTP or UI changes in this story.
 
 ## Tests
 
-- AC1 — Exercise 1, 100 and 255 where applicable, leading spaces, emoji,
-  device names, display preservation and immutability.
-- AC2 — Compare keys, equality and hashes for case folding, NFC equivalents and
-  leading spaces. Distinguish extensions and value types.
-- AC3 — Check blank and oversized input, each forbidden character, controls,
-  final dot and trailing whitespace for each type, including code and reason.
+- AC1 — Exercise length boundaries, emoji, device names, cleaned Alters,
+  display preservation and immutability.
+- AC2 — Check Notes.txt vs notes.txt, Draft vs draft, NFC equivalents,
+  different lowercase extensions and unchanged folder comparisons.
+- AC3 — Check blank and oversized values, leading spaces, uppercase or mixed
+  extensions, forbidden characters, raw controls, trailing file spaces and
+  dots including dots followed by spaces on Alters.
 - Run the layer tests to enforce framework independence.
 
 ## Verification
@@ -58,8 +57,8 @@ only because the value objects have no route.
 ## Assumptions
 
 - **Verified:** D-032 is the source of truth for character and comparison rules.
-- **Proposed:** leading spaces are accepted but ignored by the key,
-  trailing whitespace is rejected as an unsafe trailing character.
+- **Proposed:** use the last suffix after a nonempty stem as the extension.
+  Treat a single leading dot as part of a hidden file name.
 
 ## Non-goals
 

@@ -13,7 +13,7 @@ not part of the key, and a pair in the recycle bin does not block reuse.
 ## Acceptance criteria
 
 - **AC1:** Valid file/folder names and alters produce comparison keys using
-  trim, Unicode NFC, and case-folding; invalid values produce stable errors.
+  case-sensitive NFC for file pairs and case-folded NFC for folders. Trailing Alter spaces are trimmed. All other boundary spaces on file pairs fail. Reject uppercase file extensions. Invalid values produce stable errors.
 - **AC2:** The file schema stores display values and keys and has a partial
   unique index on `(vault_id, name_key, alter_key)` for live rows only.
 - **AC3:** Two concurrent creates of the same live pair yield exactly one row;

@@ -50,7 +50,7 @@ The caller owns the transaction. No HTTP or UI change.
 
 - AC1 — Synchronize two PostgreSQL transactions after both pre-checks.
   Assert one commit, one pair_taken, matching winner details and one live row.
-- AC2 — Exercise both allowed combinations and a matching pair across folders.
+- AC2 — Exercise both allowed combinations including case-only differences and a matching pair across folders.
 - AC3 — Reuse after deletion, isolate identical pairs in two vaults, refuse a
   foreign folder and verify a nested path never crosses vaults.
 - AC4 — Check preflight details, bypass the pre-check in a constraint test,

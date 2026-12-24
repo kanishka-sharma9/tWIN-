@@ -65,13 +65,12 @@ and S02 live lookup. No new table or screen. Regenerate OpenAPI and TS types.
 
 ## Tests
 
-- AC1 — Single and mixed ordered results, exact stored spelling, NFC/case
-  variants, nested path and 100 valid inputs.
+- AC1 — Single and mixed ordered results, exact stored spelling, NFC equivalents, distinct case variants, trimmed Alter suffixes, nested path and 100 valid inputs.
 - AC2 — Two authenticated vaults and no leakage of foreign metadata.
 - AC3 — Mark every normalized duplicate including a taken pair.
 - AC4 — Check bin reuse and unchanged database state after repeated checks.
 - AC5 — Assert 401 and 422 envelopes for missing auth, malformed, empty,
-  invalid and 101-entry requests. Check OpenAPI schemas and generated types.
+  invalid (including leading spaces and uppercase extensions) and 101-entry requests. Check OpenAPI schemas and generated types.
 
 ## Verification
 
