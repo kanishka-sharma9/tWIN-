@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from dataclasses import replace
 from datetime import datetime
 from types import TracebackType
@@ -5,6 +6,13 @@ from typing import Self
 from uuid import UUID
 
 from twin.domain.email import Email
+from twin.domain.files import (
+    FileConflict,
+    FileIdentity,
+    FolderNotFound,
+    Pair,
+    PairTaken,
+)
 from twin.domain.session import RefreshToken
 from twin.domain.vault import CurrentVault, EmailTaken, Folder, User, Vault
 
@@ -13,6 +21,7 @@ class MemoryStore:
     """What survives between transactions."""
 
     def __init__(self) -> None:
+        self.files: list[FileIdentity] = []
         self.users: list[User] = []
         self.vaults: list[Vault] = []
         self.folders: list[Folder] = []
@@ -116,12 +125,43 @@ class MemoryVaultRepository:
         return None
 
 
+class MemoryFileRepository:
+    def __init__(self, store: MemoryStore, pending: MemoryStore) -> None:
+        self._store, self._pending = store, pending
+
+    def _folders(self, vault_id: UUID) -> dict[UUID, Folder]:
+        return {
+            folder.id: folder
+            for folder in [*self._store.folders, *self._pending.folders]
+            if folder.vault_id == vault_id
+        }
+
+    def find_conflicts(
+        self, vault_id: UUID, pairs: Collection[Pair]
+    ) -> dict[Pair, FileConflict]:
+        folders = self._folders(vault_id)
+        return {
+            file.pair: FileConflict.locate(file, folders)
+            for file in [*self._store.files, *self._pending.files]
+            if file.vault_id == vault_id and file.pair in pairs
+        }
+
+    def add(self, file: FileIdentity) -> FileIdentity:
+        if file.folder_id not in self._folders(file.vault_id):
+            raise FolderNotFound("Folder not found.")
+        if conflict := self.find_conflicts(file.vault_id, [file.pair]).get(file.pair):
+            raise PairTaken(conflict)
+        self._pending.files.append(file)
+        return file
+
+
 class MemoryUnitOfWork:
     """In-memory fake of the `UnitOfWork` port: nothing is stored until `commit()`."""
 
     def __init__(self, store: MemoryStore) -> None:
         self._store = store
         self._pending = MemoryStore()
+        self.files = MemoryFileRepository(store, self._pending)
         self.users = MemoryUserRepository(store, self._pending)
         self.vaults = MemoryVaultRepository(store, self._pending)
         self.refresh_tokens = MemoryRefreshTokenRepository(dict(store.refresh_tokens))
@@ -138,6 +178,7 @@ class MemoryUnitOfWork:
         self._clear()
 
     def commit(self) -> None:
+        self._store.files.extend(self._pending.files)
         self._store.users.extend(self._pending.users)
         self._store.vaults.extend(self._pending.vaults)
         self._store.folders.extend(self._pending.folders)
@@ -151,6 +192,7 @@ class MemoryUnitOfWork:
         self._clear()
 
     def _clear(self) -> None:
+        self._pending.files.clear()
         self._pending.users.clear()
         self._pending.vaults.clear()
         self._pending.folders.clear()
