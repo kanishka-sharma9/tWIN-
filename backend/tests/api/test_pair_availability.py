@@ -23,7 +23,7 @@ from twin.settings import Settings
 type Account = tuple[dict[str, str], UUID]
 
 PATH = "/api/files/pair-availability"
-TAKEN = {"name": "CAFE\u0301.PDF", "alter": " april"}
+TAKEN = {"name": "Cafe\u0301.pdf", "alter": "April  "}
 FREE = {"name": "Café.pdf", "alter": "May"}
 AVAILABLE = {"available": True, "reason": None, "conflict": None}
 DUPLICATE = {"available": False, "reason": "duplicate_in_request", "conflict": None}
@@ -106,9 +106,28 @@ def test_one_and_mixed_pairs_match_create_conflicts(
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     assert response.json() == {"results": [taken]}
-    pairs = [FREE, TAKEN, {"name": "other", "alter": "April"}]
+    pairs = [
+        FREE,
+        TAKEN,
+        {"name": "café.pdf", "alter": "April"},
+        {"name": "Café.pdf", "alter": "april"},
+    ]
     response = client.post(PATH, headers=headers, json={"pairs": pairs})
-    assert response.json() == {"results": [AVAILABLE, taken, AVAILABLE]}
+    assert response.json() == {"results": [AVAILABLE, taken, AVAILABLE, AVAILABLE]}
+
+
+def test_all_four_case_combinations_are_distinct(
+    client: TestClient, owner: Account
+) -> None:
+    headers, _ = owner
+    pairs = [
+        {"name": name, "alter": alter}
+        for name in ("notes.txt", "Notes.txt")
+        for alter in ("draft", "Draft")
+    ]
+    response = client.post(PATH, headers=headers, json={"pairs": pairs})
+    assert response.status_code == 200
+    assert response.json() == {"results": [AVAILABLE] * 4}
 
 
 def test_foreign_file_is_invisible(
@@ -173,6 +192,26 @@ def test_batch_bounds_and_invalid_input(client: TestClient, owner: Account) -> N
         issue = error["details"]["fields"][0]
         assert issue["field"] == field
         assert issue["reason"]
+
+
+def test_naming_refusals_identify_the_invalid_field(
+    client: TestClient, owner: Account
+) -> None:
+    headers, _ = owner
+    for field, value, reason in [
+        ("name", "Notes.TXT", "uppercase_extension"),
+        ("name", " notes.txt", "leading_whitespace"),
+        ("name", "notes.txt ", "trailing_whitespace"),
+        ("alter", " draft", "leading_whitespace"),
+    ]:
+        pairs = [FREE, {**FREE, field: value}]
+        response = client.post(PATH, headers=headers, json={"pairs": pairs})
+        assert response.status_code == 422
+        error = response.json()["error"]
+        assert error["code"] == "validation_error"
+        assert error["details"]["fields"] == [
+            {"field": f"pairs.1.{field}", "reason": reason}
+        ]
 
 
 def test_missing_authentication(client: TestClient) -> None:

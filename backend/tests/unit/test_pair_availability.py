@@ -18,7 +18,7 @@ def test_all_normalized_duplicates_take_precedence_and_keep_input_order() -> Non
     store = MemoryStore()
     store.folders.append(root)
     store.files.append(file)
-    variant = (FileName("Cafe\u0301"), Alter(" JANUARY"))
+    variant = (FileName("Cafe\u0301"), Alter("January  "))
     other = (file.name, Alter("February"))
     with MemoryUnitOfWork(store) as uow:
         assert check_availability(uow.files, vault_id, [variant]) == [
