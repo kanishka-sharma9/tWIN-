@@ -14,7 +14,7 @@ Every product and technical decision for the dual-name file explorer, with the o
 | D-002 | The (name, alter) pair is unique across the whole vault | Accepted |
 | D-003 | The second name is called the "Alter" | Accepted |
 | D-004 | The alter is always typed by the user | Accepted |
-| D-005 | Comparison ignores case, display keeps it | Accepted |
+| D-005 | File names and Alters are case-sensitive | Accepted (changed) |
 | D-006 | The extension is part of the name | Accepted |
 | D-007 | Folders have a name only | Accepted |
 | D-008 | Delete goes to a recycle bin and frees the pair | Accepted |
@@ -70,6 +70,7 @@ Every product and technical decision for the dual-name file explorer, with the o
 | D-063 | E02-S07 build choices: change-password order of checks, kept session, shared limiter, Swagger bearer | Proposed |
 | D-064 | E02-S08 build choices: set-password reads, errors and help | Proposed |
 | D-065 | E02-S06 build choices: auth state, routes, messages and dev proxy | Proposed |
+| D-066 | E03 validation and pair availability | Proposed |
 
 ---
 
@@ -124,22 +125,20 @@ Every product and technical decision for the dual-name file explorer, with the o
 
 **Consequences:** every path that creates a file (upload, bulk upload, copy, restore after a collision) must collect an alter. Bulk paths use the table in D-012.
 
-### D-005 Comparison ignores case, display keeps it
+### D-005 File names and Alters are case-sensitive
 
-**Status:** Accepted
-
-**Decision:** When checking whether a pair is taken, `Report.pdf` and `report.pdf` are the same. The capitalisation the user typed is stored and displayed.
-
-**Options considered**
-
-- **Ignore case (chosen):** matches Windows and macOS, prevents look-alike duplicates, makes search forgiving.
-- **Case matters:** more pairs available, at the price of look-alike files and stricter search.
+**Accepted change on 2026-12-24.** Compare the two NFC values exactly. Both
+`Notes.txt` and `notes.txt` can use `draft`. The same file name can use
+`Draft` and `draft`. Only a match on both fields conflicts within a vault.
+Case folding made distinct pairs collide. Exact matching allows more pairs
+and requires matching case when jumping to a file. General search still
+ignores case.
 
 ### D-006 The extension is part of the name
 
 **Status:** Accepted
 
-**Decision:** `report.pdf` and `report.docx` are different names, exactly as in Explorer, so they may share an alter.
+**Decision:** `report.pdf` and `report.docx` are different names, so they may share an alter. Reject uppercase letters in the final file extension, including mixed-case extensions. Preserve case in the stem.
 
 **Options considered**
 
@@ -157,7 +156,7 @@ Every product and technical decision for the dual-name file explorer, with the o
 - **Name only (chosen):** keeps the alter special to files and keeps breadcrumbs short.
 - **Folders get alters too:** consistent, but more typing for every folder and longer paths.
 
-**Note:** applying the D-005 case rule to folder names is part of D-032 (Proposed).
+**Note:** folder comparison remains case-insensitive under D-032.
 
 ### D-008 Delete goes to a recycle bin and frees the pair
 
@@ -488,7 +487,7 @@ issues/  DECISIONS.md  FLOWS.md  CLAUDE.md
 
 **Status:** Accepted on 2026-11-11 (as proposed)
 
-**Decision:** Each file row stores the name and alter as typed, plus a comparison key for each (trimmed, Unicode-normalised, case-folded). A partial unique index on (vault, name key, alter key) covering only live files is the final guard. The domain builds the keys; the database guarantees the rule when two requests race. A pre-check gives a friendly message before the write.
+**Decision:** Each file row stores the display name and cleaned Alter, plus a case-sensitive NFC key for each. A partial unique index on (vault, name key, alter key) covering only live files is the final guard. The domain builds the keys; the database guarantees the rule when two requests race. A pre-check gives a friendly message before the write.
 
 **Why:** computing the keys in code makes D-005 behave identically whatever the database's own text-comparison settings are. Limiting the index to live files implements "the bin frees the pair" (D-008).
 
@@ -578,16 +577,14 @@ issues/  DECISIONS.md  FLOWS.md  CLAUDE.md
 
 ### D-032 Name and alter validation rules
 
-**Status:** Accepted on 2026-11-11 (as proposed)
+**Accepted on 2026-11-11 and revised on 2026-12-24.**
 
-**Decision**
+- **Names (files and folders):** 1 to 255 characters after trimming; no control characters; none of `\ / : * ? " < > |`; no trailing space or dot. For files, reject leading whitespace and uppercase letters in extensions.
+- **Alters:** reject raw controls and leading whitespace. Strip trailing whitespace before checking the final dot, the 1–100 character limit and identity. Reject blank values and the same forbidden characters as file names.
+- **Comparison key:** case-sensitive Unicode NFC for file names and Alters.
+- **Folders:** sibling names still use trimmed NFC followed by case folding.
 
-- **Names (files and folders):** 1 to 255 characters after trimming; no control characters; none of `\ / : * ? " < > |`; no trailing space or dot. These are the rules that let any file download cleanly on Windows, macOS and Linux.
-- **Alters:** the same character rules, 1 to 100 characters, to keep the column readable.
-- **Comparison key:** Unicode NFC normalisation, then case-folding.
-- **Folders:** sibling names are compared with the same case-insensitive key as files (extends D-005 to folders).
-
-The 100-character maximum for alters is still an open question in E03-S01.
+E03-S01 uses the accepted 100-character limit. See D-066 for edge cases.
 
 **Options considered**
 
@@ -604,7 +601,7 @@ The 100-character maximum for alters is still an open question in E03-S01.
 - **Jump-by-pair, two ways:**
   - a Go-to dialog with two fields, Name and Alter;
   - typing `name | alter` in the search box. The `|` can never appear in a name or an alter (D-032), so it is unambiguous.
-- Either way, an exact (case-insensitive) match opens the containing folder and selects the file.
+- Either way, an exact case-sensitive pair match opens the containing folder and selects the file.
 
 **Options considered**
 
@@ -1057,3 +1054,13 @@ Gaps that no earlier decision covered, put to the owner on 2026-11-11.
 - Moving the health page to `/health` (chosen, `/` is now the vault); keeping it on `/` for signed-out visitors (mixes two purposes).
 
 **Consequences:** E08-S01 replaces `AppShell` and `Home` and keeps the guards. Deployment behind a proxy must keep the browser `Host` (or the same origin) for refresh and logout to pass the CSRF check.
+
+### D-066 E03 validation and pair availability
+
+**Status** Proposed for E03
+
+- D-005, D-006 and D-032 now govern case and whitespace. The remaining proposals follow. Count Unicode code points after validation and cleanup. Allow emoji and device basenames such as CON under D-032. Platform-specific download handling remains a separate concern.
+- Return a stable domain code per field plus a reason per rule. Batch input errors keep the shared 422 envelope and identify the offending row and field.
+- One authenticated POST accepts 1–100 pairs, including singleton batches. Returning results in input order keeps bulk callers simple. A GET per pair would cost more round trips and expose names in URLs.
+- Report all normalized duplicates before considering stored conflicts. This directs users to fix the batch first. For a unique taken pair return the file ID, display name and alter, and a slash-separated folder path beginning with the vault root name. Always scope each path segment to the caller's vault.
+- A check never reserves a pair. The live-row unique index decides racing writes. A reservation would add expiry and cleanup state.
