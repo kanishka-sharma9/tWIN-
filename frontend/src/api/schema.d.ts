@@ -173,6 +173,7 @@ export interface paths {
          * Pair Availability
          * @description Check pairs in input order without reserving them.
          *
+         *     Both fields are case-sensitive and compared after NFC normalization.
          *     All occurrences of a normalized duplicate are marked duplicate_in_request,
          *     even when that pair is taken. Other conflicts include the live file's location.
          */
@@ -300,12 +301,12 @@ export interface components {
         PairInput: {
             /**
              * Alter
-             * @description User-supplied alter, 1 to 100 characters after trimming.
+             * @description Alter, 1 to 100 characters after trailing whitespace is removed. Leading whitespace is invalid.
              */
             alter: string;
             /**
              * Name
-             * @description File name including extension, 1 to 255 characters after trimming.
+             * @description File name, 1 to 255 characters without leading or trailing whitespace. Use lowercase letters in the final extension, if present.
              */
             name: string;
         };

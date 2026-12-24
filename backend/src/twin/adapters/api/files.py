@@ -16,10 +16,16 @@ router = APIRouter(prefix="/files", tags=["files"])
 
 class PairInput(BaseModel, extra="forbid"):
     name: str = Field(
-        description="File name including extension, 1 to 255 characters after trimming."
+        description=(
+            "File name, 1 to 255 characters without leading or trailing whitespace. "
+            "Use lowercase letters in the final extension, if present."
+        )
     )
     alter: str = Field(
-        description="User-supplied alter, 1 to 100 characters after trimming."
+        description=(
+            "Alter, 1 to 100 characters after trailing whitespace is removed. "
+            "Leading whitespace is invalid."
+        )
     )
 
 
@@ -57,6 +63,7 @@ def pair_availability(
 ) -> PairAvailabilityResponse:
     """Check pairs in input order without reserving them.
 
+    Both fields are case-sensitive and compared after NFC normalization.
     All occurrences of a normalized duplicate are marked duplicate_in_request,
     even when that pair is taken. Other conflicts include the live file's location.
     """
