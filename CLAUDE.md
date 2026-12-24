@@ -10,7 +10,7 @@ E03-S01 added `FileName`, `Alter` and `FolderName` in `backend/src/twin/domain/n
 
 ## What is being built
 
-**tWIN!!** (D-047): a web-first, fully responsive file explorer in which every file has a Name and an **Alter** (a second, user-typed name). The (name, alter) pair must be unique across a user's vault, ignoring case; the folder plays no part. Planned stack: FastAPI + PostgreSQL (Docker Compose), structured as ports and adapters, with file bytes stored in PostgreSQL and JWT login, plus a Vite + React + TypeScript + Tailwind/shadcn frontend.
+**tWIN!!** (D-047): a web-first, fully responsive file explorer in which every file has a Name and an **Alter** (a second, user-typed name). The (name, alter) pair must be unique across a user's vault using case-sensitive NFC keys. The folder plays no part. Planned stack: FastAPI + PostgreSQL (Docker Compose), structured as ports and adapters, with file bytes stored in PostgreSQL and JWT login, plus a Vite + React + TypeScript + Tailwind/shadcn frontend.
 
 D-025 puts the Python project in `backend/` and the web app in `frontend/` (story E01-S09, done). The root keeps `package.json`, `package-lock.json` and `node_modules`, which only install the BMad tooling.
 
