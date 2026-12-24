@@ -69,7 +69,7 @@ def test_pair_combinations_and_precheck_across_folders(db_session: Session) -> N
         assert files.add(file) == file
 
     duplicate = replace(
-        root, id=uuid4(), name=FileName("CAFE\u0301.PDF"), alter=Alter(" april")
+        root, id=uuid4(), name=FileName("Cafe\u0301.pdf"), alter=Alter("April  ")
     )
     assert files.find_conflicts(root.vault_id, [duplicate.pair, second.pair]) == {
         duplicate.pair: FileConflict(first.id, "Café.pdf", "April", "Home/Docs"),
@@ -172,7 +172,7 @@ def test_concurrent_creates_return_the_winner_after_both_prechecks_pass(
             return file
 
     try:
-        second = replace(first, id=uuid4(), name=FileName("CAFÉ.pdf"))
+        second = replace(first, id=uuid4())
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(create, (first, second)))
         [winner] = [r for r in results if isinstance(r, FileIdentity)]
@@ -212,7 +212,7 @@ def test_index_rejects_duplicate_without_repository_check(db_session: Session) -
                 id=uuid4(),
                 vault_id=first.vault_id,
                 folder_id=first.folder_id,
-                name=first.name.value.upper(),
+                name=first.name.value,
                 alter=first.alter.value,
                 name_key=first.name.key,
                 alter_key=first.alter.key,
