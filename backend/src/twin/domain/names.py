@@ -19,11 +19,11 @@ class InvalidFolderName(DomainError):
     code = "invalid_folder_name"
 
 
-def _invalid_reason(value: object, limit: int) -> str | None:
+def _invalid_reason(value: object, kind: type[_Name]) -> str | None:
     if not isinstance(value, str):
         return "invalid_type"
     trimmed = value.strip()
-    if len(trimmed) > limit:
+    if len(trimmed) > kind._limit:
         return "too_long"
     # Inspect the original text so stripping cannot hide control characters.
     for char in value:
@@ -36,10 +36,18 @@ def _invalid_reason(value: object, limit: int) -> str | None:
             return "forbidden_character"
     if not trimmed:
         return "blank"
+    if not issubclass(kind, FolderName) and value[0].isspace():
+        return "leading_whitespace"
+    if issubclass(kind, Alter):
+        value = value.rstrip()
     if value[-1].isspace():
         return "trailing_whitespace"
     if value.endswith("."):
         return "trailing_dot"
+    if issubclass(kind, FileName):
+        stem, _, extension = value.rpartition(".")
+        if stem and any(char.isupper() for char in extension):
+            return "uppercase_extension"
     return None
 
 
@@ -54,13 +62,18 @@ class _Name:
     _error: ClassVar[type[DomainError]]
 
     def __post_init__(self) -> None:
-        reason = _invalid_reason(self.value, self._limit)
+        reason = _invalid_reason(self.value, type(self))
         if reason:
             raise self._error(
                 f"Invalid {self._field.replace('_', ' ')}.",
                 details={"field": self._field, "reason": reason},
             )
-        key = unicodedata.normalize("NFC", self.value.strip()).casefold()
+        if isinstance(self, Alter):
+            object.__setattr__(self, "value", self.value.rstrip())
+        if isinstance(self, FolderName):
+            key = unicodedata.normalize("NFC", self.value.strip()).casefold()
+        else:
+            key = unicodedata.normalize("NFC", self.value)
         object.__setattr__(self, "key", key)
 
 
