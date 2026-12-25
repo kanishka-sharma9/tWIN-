@@ -75,8 +75,11 @@ def test_guarded_changes_preserve_tree_on_refusal(db_session: Session) -> None:
         folders.change(vault, root, parent_id=c.id, at=NOW)
     with pytest.raises(FolderNotFound):
         folders.change(vault, a.id, parent_id=other.folder_id, at=NOW)
-    with pytest.raises(FolderNameTaken):
+    with pytest.raises(FolderNotFound):
+        folders.change(vault, root, parent_id=other.folder_id, at=NOW)
+    with pytest.raises(FolderNameTaken) as clash:
         folders.change(vault, c.id, parent_id=root, name=FolderName("a"), at=NOW)
+    assert clash.value.__cause__ is None  # rejected before the database update
     assert [folders.get(vault, x.id) for x in [a, b, c]] == [a, b, c]
     later = NOW + timedelta(days=1)
     folders.change(vault, c.id, parent_id=root, name=FolderName("c"), at=later)
