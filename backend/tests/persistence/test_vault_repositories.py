@@ -52,6 +52,9 @@ def test_new_user_has_exactly_one_vault_with_one_root_folder(
     ).all()
     assert len(folders) == 1
     assert folders[0].parent_id is None
+    assert (folders[0].name, folders[0].name_key) == ("Home", "home")
+    assert folders[0].modified_at == folders[0].created_at
+    assert folders[0].deleted_at is None
 
 
 def test_email_is_unique_ignoring_case_and_the_whole_signup_is_undone(
@@ -104,7 +107,13 @@ def _insert(session: Session, row: FolderRow | VaultRow) -> None:
 def test_a_vault_has_exactly_one_root_folder(db_session: Session) -> None:
     vault, _ = _vault_with_root(db_session, "a@example.com")
     second_root = FolderRow(
-        id=uuid4(), vault_id=vault.id, parent_id=None, name="Second", created_at=NOW
+        id=uuid4(),
+        vault_id=vault.id,
+        parent_id=None,
+        name="Second",
+        name_key="second",
+        modified_at=NOW,
+        created_at=NOW,
     )
     with pytest.raises(IntegrityError):
         _insert(db_session, second_root)
@@ -125,6 +134,8 @@ def test_a_folder_below_the_root_is_allowed(db_session: Session) -> None:
             vault_id=vault.id,
             parent_id=root.id,
             name="Docs",
+            name_key="docs",
+            modified_at=NOW,
             created_at=NOW,
         )
     )
