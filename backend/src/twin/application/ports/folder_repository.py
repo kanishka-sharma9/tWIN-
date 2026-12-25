@@ -14,6 +14,7 @@ from twin.domain.vault import Folder
 class FolderStorage(Protocol):
     def lock(self, vault_id: UUID) -> None: ...
     def get(self, vault_id: UUID, folder_id: UUID) -> Folder | None: ...
+    def child_keys(self, vault_id: UUID, parent_id: UUID, prefix: str) -> set[str]: ...
     def insert(self, folder: Folder) -> None: ...
     def update(self, folder: Folder) -> None: ...
 
@@ -28,6 +29,18 @@ class FolderRepository:
 
     def get(self, vault_id: UUID, folder_id: UUID) -> Folder | None:
         return self._storage.get(vault_id, folder_id)
+
+    def default_name(self, vault_id: UUID, parent_id: UUID) -> FolderName:
+        """Hold the vault lock until the caller commits the new child."""
+        self.lock(vault_id)
+        base = FolderName("New folder")
+        taken = self._storage.child_keys(vault_id, parent_id, base.key)
+        candidate = base
+        suffix = 2
+        while candidate.key in taken:
+            candidate = FolderName(f"{base.value} ({suffix})")
+            suffix += 1
+        return candidate
 
     def _check(self, folder: Folder, parent_id: UUID) -> None:
         check_destination(
