@@ -143,7 +143,10 @@ class MemoryFolderStorage:
         return self.live(vault_id).get(folder_id)
 
     def insert(self, folder: Folder) -> None:
-        if folder.id in self.live(folder.vault_id):
+        if any(
+            row.id == folder.id
+            for row in [*self._store.folders, *self._pending.folders]
+        ):
             raise ValueError("Duplicate folder ID")
         self.update(folder)
 

@@ -57,3 +57,23 @@ def test_memory_tree_publishes_only_committed_changes() -> None:
     with MemoryUnitOfWork(store) as uow:
         uow.folders.change(root.vault_id, child.id, name=FolderName("Photos"), at=NOW)
     assert store.folders == [root, child]
+
+
+@pytest.mark.parametrize("deleted_at", [None, NOW])
+def test_memory_insert_rejects_foreign_ids_even_if_deleted(
+    deleted_at: datetime | None,
+) -> None:
+    from tests.fakes.memory import MemoryStore, MemoryUnitOfWork
+
+    store = MemoryStore()
+    home = Folder(uuid4(), uuid4(), None, FolderName("Home"), NOW, NOW)
+    foreign_root = replace(home, id=uuid4(), vault_id=uuid4())
+    foreign = replace(
+        foreign_root, id=uuid4(), parent_id=foreign_root.id, deleted_at=deleted_at
+    )
+    store.folders.extend([home, foreign_root, foreign])
+    with MemoryUnitOfWork(store) as uow:
+        with pytest.raises(ValueError, match="Duplicate folder ID"):
+            uow.folders.add(replace(home, id=foreign.id, parent_id=home.id))
+        uow.commit()
+    assert store.folders == [home, foreign_root, foreign]
