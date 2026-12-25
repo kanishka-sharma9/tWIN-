@@ -1,65 +1,27 @@
-from collections.abc import Generator, Iterator
-from contextlib import contextmanager
+from collections.abc import Iterator
 from datetime import UTC, datetime
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, delete, select
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
+from tests.api.accounts import Account, account
 
 from twin.adapters.persistence.models import (
     FileRow,
     FolderRow,
-    RefreshTokenRow,
-    UserRow,
-    VaultRow,
 )
 from twin.adapters.persistence.repositories import SqlFileRepository
 from twin.domain.files import FileIdentity
 from twin.domain.names import Alter, FileName
 from twin.settings import Settings
 
-type Account = tuple[dict[str, str], UUID]
-
 PATH = "/api/files/pair-availability"
 TAKEN = {"name": "Cafe\u0301.pdf", "alter": "April  "}
 FREE = {"name": "Café.pdf", "alter": "May"}
 AVAILABLE = {"available": True, "reason": None, "conflict": None}
 DUPLICATE = {"available": False, "reason": "duplicate_in_request", "conflict": None}
-
-
-@contextmanager
-def account(client: TestClient, settings: Settings) -> Generator[Account]:
-    response = client.post(
-        "/api/auth/signup",
-        json={"email": f"{uuid4()}@example.com", "password": uuid4().hex},
-    )
-    assert response.status_code == 201
-    user_id = UUID(response.json()["user"]["id"])
-    engine = create_engine(settings.database_url)
-    with Session(engine) as session:
-        vault = session.scalars(
-            select(VaultRow.id).where(VaultRow.owner_id == user_id)
-        ).one()
-    try:
-        yield {"Authorization": f"Bearer {response.json()['access_token']}"}, vault
-    finally:
-        with Session(engine) as session, session.begin():
-            session.execute(delete(FileRow).where(FileRow.vault_id == vault))
-            session.execute(delete(FolderRow).where(FolderRow.vault_id == vault))
-            session.execute(delete(VaultRow).where(VaultRow.id == vault))
-            session.execute(
-                delete(RefreshTokenRow).where(RefreshTokenRow.user_id == user_id)
-            )
-            session.execute(delete(UserRow).where(UserRow.id == user_id))
-        engine.dispose()
-
-
-@pytest.fixture
-def owner(client: TestClient, settings: Settings) -> Iterator[Account]:
-    with account(client, settings) as user:
-        yield user
 
 
 @pytest.fixture

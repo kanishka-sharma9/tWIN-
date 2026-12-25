@@ -2,8 +2,10 @@ from collections.abc import Iterator
 from uuid import uuid4
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, delete, select
 from sqlalchemy.orm import Session
+from tests.api.accounts import Account, account
 
 from twin.adapters.persistence.models import (
     FolderRow,
@@ -34,3 +36,9 @@ def email(settings: Settings) -> Iterator[str]:
         session.execute(delete(VaultRow).where(VaultRow.owner_id.in_(ids)))
         session.execute(delete(UserRow).where(UserRow.id.in_(ids)))
     engine.dispose()
+
+
+@pytest.fixture
+def owner(client: TestClient, settings: Settings) -> Iterator[Account]:
+    with account(client, settings) as user:
+        yield user
