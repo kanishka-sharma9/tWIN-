@@ -62,7 +62,8 @@ def _folder(row: FolderRow) -> Folder:
         row.parent_id,
         FolderName(row.name),
         row.created_at,
-        row.created_at,
+        row.modified_at,
+        row.deleted_at,
     )
 
 
@@ -187,6 +188,8 @@ class SqlVaultRepository:
                 vault_id=root.vault_id,
                 parent_id=root.parent_id,
                 name=root.name.value,
+                name_key=root.name.key,
+                modified_at=root.modified_at,
                 created_at=root.created_at,
             )
         )
@@ -203,7 +206,9 @@ class SqlVaultRepository:
     def get_folder(self, vault_id: UUID, folder_id: UUID) -> Folder | None:
         row = self._session.scalar(
             select(FolderRow).where(
-                FolderRow.id == folder_id, FolderRow.vault_id == vault_id
+                FolderRow.id == folder_id,
+                FolderRow.vault_id == vault_id,
+                FolderRow.deleted_at.is_(None),
             )
         )
         return _folder(row) if row else None

@@ -71,7 +71,14 @@ def stored(owner: Account, settings: Settings) -> Iterator[FileIdentity]:
             root = session.scalars(
                 select(FolderRow.id).where(FolderRow.vault_id == vault)
             ).one()
-            docs = FolderRow(id=uuid4(), vault_id=vault, parent_id=root, name="Docs")
+            docs = FolderRow(
+                id=uuid4(),
+                vault_id=vault,
+                parent_id=root,
+                name="Docs",
+                name_key="docs",
+                modified_at=datetime.now(UTC),
+            )
             session.add(docs)
             session.flush()
             file = FileIdentity(
