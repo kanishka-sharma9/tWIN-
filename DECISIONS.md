@@ -71,6 +71,7 @@ Every product and technical decision for the dual-name file explorer, with the o
 | D-064 | E02-S08 build choices: set-password reads, errors and help | Proposed |
 | D-065 | E02-S06 build choices: auth state, routes, messages and dev proxy | Proposed |
 | D-066 | E03 validation and pair availability | Proposed |
+| D-067 | E04 default folder names and paging | Accepted |
 
 ---
 
@@ -1064,3 +1065,17 @@ Gaps that no earlier decision covered, put to the owner on 2026-11-11.
 - One authenticated POST accepts 1–100 pairs, including singleton batches. Returning results in input order keeps bulk callers simple. A GET per pair would cost more round trips and expose names in URLs.
 - Report all normalized duplicates before considering stored conflicts. This directs users to fix the batch first. For a unique taken pair return the file ID, display name and alter, and a slash-separated folder path beginning with the vault root name. Always scope each path segment to the caller's vault.
 - A check never reserves a pair. The live-row unique index decides racing writes. A reservation would add expiry and cleanup state.
+
+### D-067 E04 default folder names and paging
+
+**Status** Accepted on 2026-12-24 for E04-S02 and E04-S04
+
+- On create with no name, allocate the first available live sibling name
+  starting with `New folder`, then `New folder (2)`, `New folder (3)` and so on.
+  This lets the UI select a persisted name immediately under flow 6.1.
+  Requiring a name before creation would delay persistence until the edit ends.
+  Explicit names always report a clash so the user controls the spelling.
+- Use cursor paging for tree children and contents, with 50 rows by default.
+  Continuing after the last returned sort key avoids skipping or repeating
+  unchanged rows when earlier siblings are added or removed. Offset paging
+  would require scanning past earlier rows and shifts when those rows change.
