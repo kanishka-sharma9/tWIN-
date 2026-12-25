@@ -49,7 +49,7 @@ Start with E01-S09, which moves the project into `backend/` and `frontend/`. The
 | [E01](E01-foundation/EPIC.md) | Foundation | A developer can start the database, API and web app with documented commands and run every check. | 9 | Done |
 | [E02](E02-accounts/EPIC.md) | Accounts and login | A person can create an account with email + password or Google, gets a private vault, and stays logged in. | 8 | Done |
 | [E03](E03-naming-core/EPIC.md) | Naming core | The dual-name rule is enforced in one place and cannot be bypassed, even by simultaneous requests. | 3 | Ready |
-| [E04](E04-folders/EPIC.md) | Folders | Users can build and rearrange a folder tree like Explorer's. | 4 | Draft |
+| [E04](E04-folders/EPIC.md) | Folders | Users can build and rearrange a folder tree like Explorer's. | 4 | Ready |
 | [E05](E05-files/EPIC.md) | Files | Files can be brought in, taken out, renamed, moved and copied without ever breaking the pair rule. | 9 | Draft |
 | [E06](E06-recycle-bin/EPIC.md) | Recycle bin | Deleting is safe: items go to a bin, free their pair, and can come back. | 4 | Draft |
 | [E07](E07-search-and-jump/EPIC.md) | Search and jump | Any file can be found by either name, or opened directly by its pair. | 2 | Draft |
@@ -99,9 +99,9 @@ Start with E01-S09, which moves the project into `backend/` and `frontend/`. The
 | ID | Story | Depends on |
 |---|---|---|
 | [E04-S01](E04-folders/E04-S01-folder-model.md) | Folder model and rules | E02-S01, E03-S01 |
-| [E04-S02](E04-folders/E04-S02-create-rename-folder.md) | Create and rename folders | E04-S01 |
-| [E04-S03](E04-folders/E04-S03-move-folder.md) | Move folders | E04-S01 |
-| [E04-S04](E04-folders/E04-S04-folder-listing-api.md) | Folder tree and listing API | E04-S01, E03-S02 |
+| [E04-S02](E04-folders/E04-S02-create-rename-folder.md) | Create and rename folders | E04-S01, E03-S03, E02-S03 |
+| [E04-S03](E04-folders/E04-S03-move-folder.md) | Move folders | E04-S01, E03-S03, E04-S02 |
+| [E04-S04](E04-folders/E04-S04-folder-listing-api.md) | Folder tree and listing API | E04-S02, E03-S02 |
 
 ### E05 Files
 
