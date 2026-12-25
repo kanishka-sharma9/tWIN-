@@ -74,9 +74,12 @@ class FolderRepository:
             raise FolderNotFound("Folder not found.")
         # A missing destination takes precedence even for Home. For children
         # the ancestry walk below already checks that destination.
-        if folder.parent_id is None and parent_id is not None:
-            if self.get(vault_id, parent_id) is None:
-                raise FolderNotFound("Folder not found.")
+        if (
+            folder.parent_id is None
+            and parent_id is not None
+            and self.get(vault_id, parent_id) is None
+        ):
+            raise FolderNotFound("Folder not found.")
         previous = require_child(folder)
         destination = parent_id if parent_id is not None else previous
         self._check(folder, destination)

@@ -30,6 +30,10 @@ class CreateFolderRequest(TypedDict):
     name: NotRequired[str]
 
 
+class MoveFolderRequest(CreateFolderRequest):
+    """Omit name to keep the current spelling. Explicit null is invalid."""
+
+
 class RenameFolderRequest(BaseModel, extra="forbid"):
     name: str
 
@@ -122,5 +126,56 @@ def rename_folder(
     Conflicts return 409 folder_name_taken or root_folder_protected for Home.
     """
     return FolderResponse.from_folder(
-        writes.rename(uow, vault, folder_id, parse_name(body.name))
+        writes.change(uow, vault, folder_id, name=parse_name(body.name))
+    )
+
+
+@router.post(
+    "/{folder_id}/move",
+    responses={
+        200: {
+            "content": {
+                "application/json": {
+                    "example": {
+                        "id": "75296414-5458-40c6-bfd1-0ee5ff70c258",
+                        "parent_id": "f1826628-fdcb-4215-93cf-508bb2ccdd8d",
+                        "name": "Annual",
+                        "modified_at": "2026-12-24T10:00:00Z",
+                    }
+                }
+            },
+        },
+        409: {
+            "model": ErrorResponse,
+            "description": "Name clash, protected Home or folder cycle.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "error": {
+                            "code": "folder_cycle",
+                            "message": "The folder tree would contain a cycle.",
+                            "details": {},
+                        }
+                    }
+                }
+            },
+        },
+    },
+)
+def move_folder(
+    folder_id: UUID,
+    body: MoveFolderRequest,
+    vault: Vault,
+    uow: Transaction,
+    writes: Writes,
+) -> FolderResponse:
+    """Move a subtree under parent_id. Omit name to preserve spelling.
+
+    On 409 folder_name_taken retry with a free name to rename and move together.
+    Moving Home gives root_folder_protected. Self or descendant moves give
+    folder_cycle. An unchanged move preserves modified_at.
+    """
+    name = parse_name(body["name"]) if "name" in body else None
+    return FolderResponse.from_folder(
+        writes.change(uow, vault, folder_id, parent_id=body["parent_id"], name=name)
     )
