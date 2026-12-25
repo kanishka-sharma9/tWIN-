@@ -248,6 +248,30 @@ export interface paths {
         patch: operations["rename_folder_api_folders__folder_id__patch"];
         trace?: never;
     };
+    "/api/folders/{folder_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move Folder
+         * @description Move a subtree under parent_id. Omit name to preserve spelling.
+         *
+         *     On 409 folder_name_taken retry with a free name to rename and move together.
+         *     Moving Home gives root_folder_protected. Self or descendant moves give
+         *     folder_cycle. An unchanged move preserves modified_at.
+         */
+        post: operations["move_folder_api_folders__folder_id__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -380,6 +404,19 @@ export interface components {
              * Format: password
              */
             password: string;
+        };
+        /**
+         * MoveFolderRequest
+         * @description Omit name to keep the current spelling. Explicit null is invalid.
+         */
+        MoveFolderRequest: {
+            /** Name */
+            name?: string;
+            /**
+             * Parent Id
+             * Format: uuid
+             */
+            parent_id: string;
         };
         /** PairAvailabilityRequest */
         PairAvailabilityRequest: {
@@ -1817,6 +1854,141 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    move_folder_api_folders__folder_id__move_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                folder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveFolderRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "75296414-5458-40c6-bfd1-0ee5ff70c258",
+                     *       "modified_at": "2026-12-24T10:00:00Z",
+                     *       "name": "Annual",
+                     *       "parent_id": "f1826628-fdcb-4215-93cf-508bb2ccdd8d"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FolderResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, deleted or inaccessible folder. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "folder_not_found",
+                     *         "details": {},
+                     *         "message": "Folder not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Method Not Allowed */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Name clash, protected Home or folder cycle. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "folder_cycle",
+                     *         "details": {},
+                     *         "message": "The folder tree would contain a cycle."
+                     *       }
+                     *     }
+                     */
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
