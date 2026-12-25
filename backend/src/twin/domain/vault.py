@@ -4,6 +4,7 @@ from uuid import UUID
 
 from twin.domain.email import Email
 from twin.domain.errors import DomainError
+from twin.domain.names import FolderName
 
 
 class EmailTaken(DomainError):
@@ -35,8 +36,10 @@ class Folder:
     id: UUID
     vault_id: UUID
     parent_id: UUID | None
-    name: str
+    name: FolderName
     created_at: datetime
+    modified_at: datetime
+    deleted_at: datetime | None = None
 
 
 @dataclass(frozen=True)
