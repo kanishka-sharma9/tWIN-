@@ -16,6 +16,7 @@ from twin.adapters.persistence.repositories import (
 )
 from twin.application.create_user import CreateUser
 from twin.domain.email import Email
+from twin.domain.names import FolderName
 from twin.domain.vault import EmailTaken, Folder, User, Vault
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
@@ -88,7 +89,7 @@ def _vault_with_root(session: Session, email: str) -> tuple[Vault, Folder]:
     user = new_user(email)
     SqlUserRepository(session).add(user)
     vault = Vault(uuid4(), user.id, NOW)
-    root = Folder(uuid4(), vault.id, None, "Home", NOW)
+    root = Folder(uuid4(), vault.id, None, FolderName("Home"), NOW, NOW)
     SqlVaultRepository(session).add(vault, root)
     return vault, root
 

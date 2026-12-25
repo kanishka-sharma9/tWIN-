@@ -47,7 +47,7 @@ class FileConflict:
             folder = folders.get(current)
             if folder is None or folder.vault_id != file.vault_id or current in seen:
                 raise FolderNotFound("Folder not found.")
-            parts.append(folder.name)
+            parts.append(folder.name.value)
             seen.add(current)
             current = folder.parent_id
         return cls(
