@@ -12,6 +12,8 @@ E03-S02 added file identity in migration 0004. Use `uow.files.find_conflicts(vau
 
 E03-S03 adds bearer-authenticated `POST /api/files/pair-availability`. Send `{"pairs":[{"name":"Report.pdf","alter":"April"}]}` with 1 to 100 pairs. Each entry in `results` has `available`, `reason` and `conflict`. All copies of a normalized duplicate get `duplicate_in_request` before any stored conflict is considered. Only `pair_taken` includes the file ID, name, alter and folder path. This check never reserves a pair. Handle `PairTaken` on the actual write.
 
+E04-S01 adds migration 0005_folders. Stop writers before upgrading. If validation fails, repair the reported legacy IDs and retry. Use `uow.folders.get(vault_id, folder_id)` for live folders and `add(folder)` or `change(vault_id, folder_id, at=..., parent_id=..., name=...)` for mutations. Writers lock the vault until commit. Call `uow.folders.lock(vault_id)` before any preparatory reads such as allocating a default name. Only provisioning creates Home. Apply `require_child` before any future bin operation. Downgrade loses modification and deletion metadata.
+
 ## What is being built
 
 **tWIN!!** (D-047): a web-first, fully responsive file explorer in which every file has a Name and an **Alter** (a second, user-typed name). The (name, alter) pair must be unique across a user's vault using case-sensitive NFC keys. The folder plays no part. Planned stack: FastAPI + PostgreSQL (Docker Compose), structured as ports and adapters, with file bytes stored in PostgreSQL and JWT login, plus a Vite + React + TypeScript + Tailwind/shadcn frontend.
