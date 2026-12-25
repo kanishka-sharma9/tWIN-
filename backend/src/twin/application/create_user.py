@@ -4,6 +4,7 @@ from uuid import uuid4
 from twin.application.ports.clock import Clock
 from twin.application.ports.unit_of_work import UnitOfWork
 from twin.domain.email import Email
+from twin.domain.names import FolderName
 from twin.domain.vault import EmailTaken, Folder, User, Vault
 
 ROOT_FOLDER_NAME = "Home"
@@ -29,7 +30,7 @@ class CreateUser:
         now = self._clock.now()
         user = User(uuid4(), parsed, password_hash, google_subject, now)
         vault = Vault(uuid4(), user.id, now)
-        root = Folder(uuid4(), vault.id, None, ROOT_FOLDER_NAME, now)
+        root = Folder(uuid4(), vault.id, None, FolderName(ROOT_FOLDER_NAME), now, now)
         with self._uow_factory() as uow:
             if uow.users.get_by_email(parsed) is not None:
                 raise EmailTaken(

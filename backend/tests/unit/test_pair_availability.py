@@ -5,13 +5,14 @@ from tests.fakes.memory import MemoryStore, MemoryUnitOfWork
 
 from twin.application.pair_availability import Availability, check_availability
 from twin.domain.files import FileConflict, FileIdentity
-from twin.domain.names import Alter, FileName
+from twin.domain.names import Alter, FileName, FolderName
 from twin.domain.vault import Folder
 
 
 def test_all_normalized_duplicates_take_precedence_and_keep_input_order() -> None:
     vault_id = uuid4()
-    root = Folder(uuid4(), vault_id, None, "Home", datetime.now(UTC))
+    now = datetime.now(UTC)
+    root = Folder(uuid4(), vault_id, None, FolderName("Home"), now, now)
     file = FileIdentity(
         uuid4(), vault_id, root.id, FileName("Café"), Alter("January"), root.created_at
     )

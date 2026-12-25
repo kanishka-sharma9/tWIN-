@@ -23,7 +23,7 @@ from twin.domain.files import (
     Pair,
     PairTaken,
 )
-from twin.domain.names import Alter, FileName
+from twin.domain.names import Alter, FileName, FolderName
 from twin.domain.session import RefreshToken
 from twin.domain.vault import CurrentVault, EmailTaken, Folder, User, Vault
 
@@ -56,7 +56,14 @@ def _refresh_token(row: RefreshTokenRow) -> RefreshToken:
 
 
 def _folder(row: FolderRow) -> Folder:
-    return Folder(row.id, row.vault_id, row.parent_id, row.name, row.created_at)
+    return Folder(
+        row.id,
+        row.vault_id,
+        row.parent_id,
+        FolderName(row.name),
+        row.created_at,
+        row.created_at,
+    )
 
 
 class SqlUserRepository:
@@ -179,7 +186,7 @@ class SqlVaultRepository:
                 id=root.id,
                 vault_id=root.vault_id,
                 parent_id=root.parent_id,
-                name=root.name,
+                name=root.name.value,
                 created_at=root.created_at,
             )
         )
