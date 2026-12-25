@@ -14,6 +14,8 @@ E03-S03 adds bearer-authenticated `POST /api/files/pair-availability`. Send `{"p
 
 E04-S01 adds migration 0005_folders. Stop writers before upgrading. If validation fails, repair the reported legacy IDs and retry. Use `uow.folders.get(vault_id, folder_id)` for live folders and `add(folder)` or `change(vault_id, folder_id, at=..., parent_id=..., name=...)` for mutations. Writers lock the vault until commit. Call `uow.folders.lock(vault_id)` before any preparatory reads such as allocating a default name. Only provisioning creates Home. Apply `require_child` before any future bin operation. Downgrade loses modification and deletion metadata.
 
+E04-S02 exposes bearer-authenticated folder operations. Discover Home with `GET /api/folders/root`. Create under a live parent with `POST /api/folders` and `{"parent_id":"<uuid>"}` to allocate the first free numbered default, or add a string `name` for an explicit choice. Rename with `PATCH /api/folders/{folder_id}` and `{"name":"Reports"}`. Responses include id, parent_id, name and modified_at. Keep the user's spelling editable on 409 `folder_name_taken`. Home is protected. Foreign, missing and deleted folders share the same 404.
+
 ## What is being built
 
 **tWIN!!** (D-047): a web-first, fully responsive file explorer in which every file has a Name and an **Alter** (a second, user-typed name). The (name, alter) pair must be unique across a user's vault using case-sensitive NFC keys. The folder plays no part. Planned stack: FastAPI + PostgreSQL (Docker Compose), structured as ports and adapters, with file bytes stored in PostgreSQL and JWT login, plus a Vite + React + TypeScript + Tailwind/shadcn frontend.

@@ -164,3 +164,20 @@ def test_broken_chain_aborts_prior_writes_in_the_unit_of_work(
         with pytest.raises(FolderCycle):
             uow.folders.change(vault, source.id, parent_id=a.id, at=NOW)
     assert folders.get(vault, source.id) is None
+
+
+def test_default_name_reuses_first_live_gap(db_session: Session) -> None:
+    folders = FolderRepository(SqlFolderStorage(db_session))
+    file = seed(db_session)
+    vault, root = file.vault_id, file.folder_id
+    assert folders.default_name(vault, root).value == "New folder"
+    first = folders.add(child(vault, root, " NEW FOLDER"))
+    folders.add(child(vault, first.id, "New folder (2)"))
+    folders.add(child(vault, root, "New folder (3)"))
+    assert folders.default_name(vault, root).value == "New folder (2)"
+    second = folders.add(child(vault, root, "New folder (2)"))
+    assert folders.default_name(vault, root).value == "New folder (4)"
+    db_session.execute(
+        update(FolderRow).where(FolderRow.id == second.id).values(deleted_at=NOW)
+    )
+    assert folders.default_name(vault, root).value == "New folder (2)"
