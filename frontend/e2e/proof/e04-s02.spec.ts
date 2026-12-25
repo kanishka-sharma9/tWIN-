@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Locator, test } from "@playwright/test";
 
+import { showDownload } from "./download-response.ts";
+
 const api = "http://127.0.0.1:8000";
 const folders = "/api/folders";
 
@@ -8,6 +10,7 @@ test("create and rename folders through Swagger UI", async ({
 	page,
 	request,
 }, info) => {
+	test.setTimeout(60000);
 	const signup = await request.post(`${api}/api/auth/signup`, {
 		data: { email: `${randomUUID()}@example.com`, password: randomUUID() },
 	});
@@ -24,8 +27,8 @@ test("create and rename folders through Swagger UI", async ({
 				},
 			}),
 	);
-	await page.goto(`${api}/docs`);
 	const open = async (path: string) => {
+		await page.goto(`${api}/docs`);
 		const op = page
 			.locator(".opblock")
 			.filter({ has: page.locator(`[data-path="${path}"]`) });
@@ -55,7 +58,7 @@ test("create and rename folders through Swagger UI", async ({
 		).toContainText(String(status));
 		await expect(live).toContainText(expected);
 		await live.screenshot({ path: info.outputPath(`${label}.png`) });
-		return result.json();
+		return showDownload(live, result, info, label);
 	};
 
 	const root = `${folders}/root`;
@@ -77,7 +80,7 @@ test("create and rename folders through Swagger UI", async ({
 	);
 	expect(renamed.id).toBe(created.id);
 	const clash = await execute(
-		post,
+		await open(folders),
 		folders,
 		409,
 		"conflict",
