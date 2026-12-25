@@ -35,13 +35,19 @@ class FolderWrites:
         uow.commit()
         return child
 
-    def rename(
-        self, uow: UnitOfWork, vault: CurrentVault, folder_id: UUID, name: FolderName
+    def change(
+        self,
+        uow: UnitOfWork,
+        vault: CurrentVault,
+        folder_id: UUID,
+        *,
+        name: FolderName | None,
+        parent_id: UUID | None = None,
     ) -> Folder:
         # Sample the clock only after earlier writes to this vault have committed.
         uow.folders.lock(vault.id)
         folder = uow.folders.change(
-            vault.id, folder_id, at=self._clock.now(), name=name
+            vault.id, folder_id, at=self._clock.now(), name=name, parent_id=parent_id
         )
         uow.commit()
         return folder
