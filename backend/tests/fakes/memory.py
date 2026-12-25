@@ -5,6 +5,7 @@ from types import TracebackType
 from typing import Self
 from uuid import UUID
 
+from twin.application.ports.folder_repository import FolderRepository
 from twin.domain.email import Email
 from twin.domain.files import (
     FileConflict,
@@ -13,6 +14,7 @@ from twin.domain.files import (
     Pair,
     PairTaken,
 )
+from twin.domain.folders import FolderNameTaken
 from twin.domain.session import RefreshToken
 from twin.domain.vault import CurrentVault, EmailTaken, Folder, User, Vault
 
@@ -119,10 +121,41 @@ class MemoryVaultRepository:
         return None
 
     def get_folder(self, vault_id: UUID, folder_id: UUID) -> Folder | None:
-        for folder in self._store.folders:
-            if folder.id == folder_id and folder.vault_id == vault_id:
-                return folder
-        return None
+        return MemoryFolderStorage(self._store, self._pending).get(vault_id, folder_id)
+
+
+class MemoryFolderStorage:
+    def __init__(self, store: MemoryStore, pending: MemoryStore) -> None:
+        self._store, self._pending = store, pending
+
+    def lock(self, vault_id: UUID) -> None:
+        # Unit tests operate on one in-memory transaction at a time.
+        pass
+
+    def live(self, vault_id: UUID) -> dict[UUID, Folder]:
+        return {
+            folder.id: folder
+            for folder in [*self._store.folders, *self._pending.folders]
+            if folder.vault_id == vault_id and folder.deleted_at is None
+        }
+
+    def get(self, vault_id: UUID, folder_id: UUID) -> Folder | None:
+        return self.live(vault_id).get(folder_id)
+
+    def insert(self, folder: Folder) -> None:
+        if folder.id in self.live(folder.vault_id):
+            raise ValueError("Duplicate folder ID")
+        self.update(folder)
+
+    def update(self, folder: Folder) -> None:
+        for other in self.live(folder.vault_id).values():
+            if (
+                other.id != folder.id
+                and other.parent_id == folder.parent_id
+                and other.name == folder.name
+            ):
+                raise FolderNameTaken("A folder with this name already exists.")
+        self._pending.folders.append(folder)
 
 
 class MemoryFileRepository:
@@ -130,11 +163,7 @@ class MemoryFileRepository:
         self._store, self._pending = store, pending
 
     def _folders(self, vault_id: UUID) -> dict[UUID, Folder]:
-        return {
-            folder.id: folder
-            for folder in [*self._store.folders, *self._pending.folders]
-            if folder.vault_id == vault_id
-        }
+        return MemoryFolderStorage(self._store, self._pending).live(vault_id)
 
     def find_conflicts(
         self, vault_id: UUID, pairs: Collection[Pair]
@@ -161,6 +190,7 @@ class MemoryUnitOfWork:
     def __init__(self, store: MemoryStore) -> None:
         self._store = store
         self._pending = MemoryStore()
+        self.folders = FolderRepository(MemoryFolderStorage(store, self._pending))
         self.files = MemoryFileRepository(store, self._pending)
         self.users = MemoryUserRepository(store, self._pending)
         self.vaults = MemoryVaultRepository(store, self._pending)
@@ -181,7 +211,8 @@ class MemoryUnitOfWork:
         self._store.files.extend(self._pending.files)
         self._store.users.extend(self._pending.users)
         self._store.vaults.extend(self._pending.vaults)
-        self._store.folders.extend(self._pending.folders)
+        folders = {f.id: f for f in [*self._store.folders, *self._pending.folders]}
+        self._store.folders = list(folders.values())
         self._store.refresh_tokens = dict(self.refresh_tokens.tokens)
         self._store.users = [
             replace(u, password_hash=self._pending.password_hashes[u.id])

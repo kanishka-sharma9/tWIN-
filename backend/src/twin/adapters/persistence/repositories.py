@@ -1,4 +1,5 @@
-from collections.abc import Collection
+from collections.abc import Collection, Generator
+from contextlib import contextmanager
 from datetime import datetime
 from types import TracebackType
 from typing import Self
@@ -15,6 +16,7 @@ from twin.adapters.persistence.models import (
     UserRow,
     VaultRow,
 )
+from twin.application.ports.folder_repository import FolderRepository
 from twin.domain.email import Email
 from twin.domain.files import (
     FileConflict,
@@ -23,6 +25,7 @@ from twin.domain.files import (
     Pair,
     PairTaken,
 )
+from twin.domain.folders import FolderNameTaken
 from twin.domain.names import Alter, FileName, FolderName
 from twin.domain.session import RefreshToken
 from twin.domain.vault import CurrentVault, EmailTaken, Folder, User, Vault
@@ -205,13 +208,76 @@ class SqlVaultRepository:
 
     def get_folder(self, vault_id: UUID, folder_id: UUID) -> Folder | None:
         row = self._session.scalar(
-            select(FolderRow).where(
+            select(FolderRow)
+            .execution_options(populate_existing=True)
+            .where(
                 FolderRow.id == folder_id,
                 FolderRow.vault_id == vault_id,
                 FolderRow.deleted_at.is_(None),
             )
         )
         return _folder(row) if row else None
+
+
+class SqlFolderStorage:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def lock(self, vault_id: UUID) -> None:
+        locked = self._session.scalar(
+            select(VaultRow.id).where(VaultRow.id == vault_id).with_for_update()
+        )
+        if locked is None:
+            raise FolderNotFound("Folder not found.")
+
+    def get(self, vault_id: UUID, folder_id: UUID) -> Folder | None:
+        return SqlVaultRepository(self._session).get_folder(vault_id, folder_id)
+
+    @contextmanager
+    def _write(self) -> Generator[None]:
+        try:
+            with self._session.begin_nested():
+                yield
+                self._session.flush()
+        except IntegrityError as error:
+            if (
+                _constraint(error) != "uq_folders_live_sibling"
+                or getattr(error.orig, "sqlstate", None) != "23505"
+            ):
+                raise
+            raise FolderNameTaken("A folder with this name already exists.") from error
+
+    def insert(self, folder: Folder) -> None:
+        with self._write():
+            self._session.add(
+                FolderRow(
+                    id=folder.id,
+                    vault_id=folder.vault_id,
+                    parent_id=folder.parent_id,
+                    name=folder.name.value,
+                    name_key=folder.name.key,
+                    created_at=folder.created_at,
+                    modified_at=folder.modified_at,
+                )
+            )
+
+    def update(self, folder: Folder) -> None:
+        with self._write():
+            self._session.execute(
+                update(FolderRow)
+                .where(
+                    FolderRow.vault_id == folder.vault_id,
+                    FolderRow.id == folder.id,
+                    FolderRow.parent_id.is_not(None),
+                    FolderRow.deleted_at.is_(None),
+                )
+                .values(
+                    parent_id=folder.parent_id,
+                    name=folder.name.value,
+                    name_key=folder.name.key,
+                    modified_at=folder.modified_at,
+                )
+            )
 
 
 class SqlFileRepository:
@@ -300,6 +366,7 @@ class SqlUnitOfWork:
 
     def __init__(self, session_factory: sessionmaker[Session]) -> None:
         self._session = session_factory()
+        self.folders = FolderRepository(SqlFolderStorage(self._session))
         self.files = SqlFileRepository(self._session)
         self._users = SqlUserRepository(self._session)
         self._vaults = SqlVaultRepository(self._session)

@@ -38,3 +38,22 @@ def test_destination_must_reach_a_live_root_without_crossing_the_source() -> Non
         chain[parent] = replace(root, id=parent, parent_id=None)
         with pytest.raises(FolderNotFound):
             check_destination(vault, source, dest, chain.get)
+
+
+def test_memory_tree_publishes_only_committed_changes() -> None:
+    from tests.fakes.memory import MemoryStore, MemoryUnitOfWork
+
+    from twin.domain.folders import FolderNameTaken
+
+    store = MemoryStore()
+    root = Folder(uuid4(), uuid4(), None, FolderName("Home"), NOW, NOW)
+    store.folders.append(root)
+    child = replace(root, id=uuid4(), parent_id=root.id, name=FolderName("Docs"))
+    with MemoryUnitOfWork(store) as uow:
+        uow.folders.add(child)
+        with pytest.raises(FolderNameTaken):
+            uow.folders.add(replace(child, id=uuid4(), name=FolderName("DOCS")))
+        uow.commit()
+    with MemoryUnitOfWork(store) as uow:
+        uow.folders.change(root.vault_id, child.id, name=FolderName("Photos"), at=NOW)
+    assert store.folders == [root, child]
