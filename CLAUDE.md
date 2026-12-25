@@ -16,6 +16,8 @@ E04-S01 adds migration 0005_folders. Stop writers before upgrading. If validatio
 
 E04-S02 exposes bearer-authenticated folder operations. Discover Home with `GET /api/folders/root`. Create under a live parent with `POST /api/folders` and `{"parent_id":"<uuid>"}` to allocate the first free numbered default, or add a string `name` for an explicit choice. Rename with `PATCH /api/folders/{folder_id}` and `{"name":"Reports"}`. Responses include id, parent_id, name and modified_at. Keep the user's spelling editable on 409 `folder_name_taken`. Home is protected. Foreign, missing and deleted folders share the same 404.
 
+E04-S03 exposes `POST /api/folders/{folder_id}/move`. Send `parent_id` and optionally a new `name` to move and rename together. Omitting the name preserves spelling. Retry a 409 `folder_name_taken` with an available name. Moving Home or creating a cycle returns 409 `root_folder_protected` or `folder_cycle`.
+
 ## What is being built
 
 **tWIN!!** (D-047): a web-first, fully responsive file explorer in which every file has a Name and an **Alter** (a second, user-typed name). The (name, alter) pair must be unique across a user's vault using case-sensitive NFC keys. The folder plays no part. Planned stack: FastAPI + PostgreSQL (Docker Compose), structured as ports and adapters, with file bytes stored in PostgreSQL and JWT login, plus a Vite + React + TypeScript + Tailwind/shadcn frontend.

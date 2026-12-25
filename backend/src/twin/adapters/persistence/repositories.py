@@ -274,6 +274,18 @@ class SqlFolderStorage:
             )
 
     def update(self, folder: Folder) -> None:
+        sibling = self._session.scalar(
+            select(FolderRow.id).where(
+                FolderRow.vault_id == folder.vault_id,
+                FolderRow.parent_id == folder.parent_id,
+                FolderRow.name_key == folder.name.key,
+                FolderRow.deleted_at.is_(None),
+                FolderRow.id != folder.id,
+            )
+        )
+        if sibling is not None:
+            raise FolderNameTaken("A folder with this name already exists.")
+        # The unique index still decides any conflict after the lookup.
         with self._write():
             self._session.execute(
                 update(FolderRow)
