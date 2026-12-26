@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -117,6 +118,9 @@ class RefreshTokenRow(Base):
 class FileRow(Base):
     __tablename__ = "files"
     __table_args__ = (
+        CheckConstraint(
+            "size_bytes IS NULL OR size_bytes >= 0", name="size_nonnegative"
+        ),
         ForeignKeyConstraint(
             ["vault_id", "folder_id"], ["folders.vault_id", "folders.id"]
         ),
@@ -137,6 +141,11 @@ class FileRow(Base):
     alter: Mapped[str] = mapped_column(Text)
     name_key: Mapped[str] = mapped_column(Text)
     alter_key: Mapped[str] = mapped_column(Text)
+    content_type: Mapped[str | None] = mapped_column(Text)
+    size_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    modified_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

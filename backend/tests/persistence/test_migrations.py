@@ -26,11 +26,11 @@ def _version(url: str) -> str | None:
 def test_upgrade_downgrade_upgrade(test_database_url: str, alembic_cfg: Config) -> None:
     config = alembic_cfg
     command.upgrade(config, "head")
-    assert _version(test_database_url) == "0005_folders"
+    assert _version(test_database_url) == "0006_file_browse_metadata"
     command.downgrade(config, "base")
     assert _version(test_database_url) is None
     command.upgrade(config, "head")
-    assert _version(test_database_url) == "0005_folders"
+    assert _version(test_database_url) == "0006_file_browse_metadata"
 
 
 def test_models_match_the_migration(test_database_url: str) -> None:
@@ -62,10 +62,15 @@ def test_file_identity_schema(db_session: Session) -> None:
         "alter_key",
         "created_at",
         "deleted_at",
+        "content_type",
+        "size_bytes",
+        "modified_at",
     }
-    assert [column["name"] for column in columns if column["nullable"]] == [
-        "deleted_at"
-    ]
+    assert {column["name"] for column in columns if column["nullable"]} == {
+        "deleted_at",
+        "content_type",
+        "size_bytes",
+    }
     keys = {fk["referred_table"]: fk for fk in schema.get_foreign_keys("files")}
     assert keys["vaults"]["constrained_columns"] == ["vault_id"]
     assert keys["folders"]["constrained_columns"] == ["vault_id", "folder_id"]
@@ -179,6 +184,16 @@ def test_folder_upgrade_is_atomic_and_preserves_paths(
                 )
                 == 4
             )
+        command.upgrade(alembic_cfg, "head")
+        with engine.connect() as db:
+            assert db.execute(
+                text(
+                    "SELECT modified_at=created_at, content_type, size_bytes FROM files WHERE id=:file"
+                ),
+                ids,
+            ).one() == (True, None, None)
+        command.downgrade(alembic_cfg, "0005_folders")
+        command.upgrade(alembic_cfg, "head")
     finally:
         engine.dispose()
         command.downgrade(alembic_cfg, "base")
