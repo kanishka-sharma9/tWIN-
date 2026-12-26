@@ -5,6 +5,13 @@ from types import TracebackType
 from typing import Self
 from uuid import UUID
 
+from twin.application.ports.folder_read_repository import (
+    CursorPosition,
+    Direction,
+    FolderChild,
+    FolderContent,
+    Sort,
+)
 from twin.application.ports.folder_repository import FolderRepository
 from twin.domain.email import Email
 from twin.domain.files import (
@@ -194,6 +201,32 @@ class MemoryFileRepository:
         return file
 
 
+class EmptyFolderReadRepository:
+    """Default read port for unit tests that do not exercise folder browsing."""
+
+    def children(
+        self, vault_id: UUID, folder_id: UUID, after: CursorPosition | None, limit: int
+    ) -> list[FolderChild]:
+        return []
+
+    def contents(
+        self,
+        vault_id: UUID,
+        folder_id: UUID,
+        sort: Sort,
+        direction: Direction,
+        after: CursorPosition | None,
+        limit: int,
+    ) -> list[FolderContent]:
+        return []
+
+    def get_live_folder(self, vault_id: UUID, folder_id: UUID) -> bool:
+        return False
+
+    def breadcrumbs(self, vault_id: UUID, folder_id: UUID) -> list[tuple[UUID, str]]:
+        return []
+
+
 class MemoryUnitOfWork:
     """In-memory fake of the `UnitOfWork` port: nothing is stored until `commit()`."""
 
@@ -202,6 +235,7 @@ class MemoryUnitOfWork:
         self._pending = MemoryStore()
         self.folders = FolderRepository(MemoryFolderStorage(store, self._pending))
         self.files = MemoryFileRepository(store, self._pending)
+        self.folder_reads = EmptyFolderReadRepository()
         self.users = MemoryUserRepository(store, self._pending)
         self.vaults = MemoryVaultRepository(store, self._pending)
         self.refresh_tokens = MemoryRefreshTokenRepository(dict(store.refresh_tokens))
