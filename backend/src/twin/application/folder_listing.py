@@ -1,11 +1,12 @@
 import base64
 import hashlib
-import hmac
 import json
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
+
+from cryptography.fernet import Fernet, InvalidToken
 
 from twin.application.ports.folder_read_repository import (
     CursorPosition,
@@ -22,7 +23,7 @@ from twin.domain.vault import CurrentVault
 
 
 class InvalidFolderCursor(DomainError):
-    code = "invalid_folder_cursor"
+    code = "validation_error"
 
     def __init__(self) -> None:
         super().__init__(
@@ -46,7 +47,8 @@ class ContentsPage:
 
 class FolderCursorCodec:
     def __init__(self, secret: str) -> None:
-        self._key = secret.encode("utf-8")
+        key = hashlib.sha256(secret.encode("utf-8")).digest()
+        self._cipher = Fernet(base64.urlsafe_b64encode(key))
 
     def encode(self, position: CursorPosition) -> str:
         value = (
@@ -54,28 +56,24 @@ class FolderCursorCodec:
             if isinstance(position.value, datetime)
             else position.value
         )
-        payload = json.dumps(
-            {
-                "v": 1,
-                "route": position.route,
-                "vault": str(position.vault_id),
-                "folder": str(position.folder_id),
-                "sort": position.sort,
-                "direction": position.direction,
-                "rank": position.rank,
-                "null": position.null_rank,
-                "value": value,
-                "name_key": position.name_key,
-                "id": str(position.item_id),
-            },
-            separators=(",", ":"),
-            ensure_ascii=False,
-        ).encode("utf-8")
-        encoded = base64.urlsafe_b64encode(payload).rstrip(b"=")
-        signature = hmac.new(self._key, encoded, hashlib.sha256).digest()
-        return (
-            encoded + b"." + base64.urlsafe_b64encode(signature).rstrip(b"=")
-        ).decode()
+        data: dict[str, object] = {
+            "v": 1,
+            "route": position.route,
+            "vault": str(position.vault_id),
+            "folder": str(position.folder_id),
+            "sort": position.sort,
+            "direction": position.direction,
+            "rank": position.rank,
+            "null": position.null_rank,
+            "name_key": position.name_key,
+            "id": str(position.item_id),
+        }
+        # Children and name-sorted contents already carry this value as name_key.
+        if position.route == "contents" and position.sort != "name":
+            data["value"] = value
+        return self._cipher.encrypt(
+            json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        ).decode("ascii")
 
     def decode(
         self,
@@ -90,12 +88,13 @@ class FolderCursorCodec:
         try:
             if len(token) > 4096:
                 raise ValueError
-            encoded, signature = token.encode("ascii").split(b".", maxsplit=1)
-            supplied = _unb64(signature)
-            expected = hmac.new(self._key, encoded, hashlib.sha256).digest()
-            if not hmac.compare_digest(supplied, expected):
+            token_bytes = token.encode("ascii")
+            token_payload = base64.urlsafe_b64decode(
+                token_bytes + b"=" * (-len(token_bytes) % 4)
+            )
+            if base64.urlsafe_b64encode(token_payload) != token_bytes:
                 raise ValueError
-            data = json.loads(_unb64(encoded))
+            data = json.loads(self._cipher.decrypt(token_bytes))
             if (
                 data["v"] != 1
                 or data["route"] != route
@@ -111,7 +110,7 @@ class FolderCursorCodec:
             ):
                 raise ValueError
             item_id = UUID(data["id"])
-            value = data["value"]
+            value = data.get("value", data["name_key"])
             if route == "children":
                 if data["rank"] != 0 or data["null"] != 0 or not isinstance(value, str):
                     raise ValueError
@@ -139,23 +138,8 @@ class FolderCursorCodec:
                 data["name_key"],
                 item_id,
             )
-        except (
-            ValueError,
-            TypeError,
-            KeyError,
-            UnicodeError,
-            json.JSONDecodeError,
-        ) as error:
+        except (ValueError, TypeError, KeyError, UnicodeError, InvalidToken) as error:
             raise InvalidFolderCursor() from error
-
-
-def _unb64(value: bytes) -> bytes:
-    decoded = base64.b64decode(
-        value + b"=" * (-len(value) % 4), altchars=b"-_", validate=True
-    )
-    if base64.urlsafe_b64encode(decoded).rstrip(b"=") != value:
-        raise ValueError("Non-canonical base64")
-    return decoded
 
 
 class FolderReads:

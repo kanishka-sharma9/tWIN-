@@ -1,4 +1,3 @@
-from functools import cmp_to_key
 from typing import Any
 from uuid import UUID
 
@@ -99,10 +98,7 @@ class SqlFolderReadRepository:
             FileRow, vault_id, folder_id, sort, direction, after, limit
         )
 
-        def compare(left: FolderContent, right: FolderContent) -> int:
-            return _compare(left, right, direction)
-
-        return sorted([*folder_rows, *file_rows], key=cmp_to_key(compare))[:limit]
+        return [*folder_rows, *file_rows][:limit]
 
     def breadcrumbs(self, vault_id: UUID, folder_id: UUID) -> list[tuple[UUID, str]]:
         result: list[tuple[UUID, str]] = []
@@ -216,20 +212,3 @@ def _seek(
             same_group, or_(comparison, and_(sort_value == after.value, ties))
         )
     return or_(null_rank > after.null_rank, within)
-
-
-def _compare(left: FolderContent, right: FolderContent, direction: Direction) -> int:
-    rank_left = 0 if left.kind == "folder" else 1
-    rank_right = 0 if right.kind == "folder" else 1
-    if rank_left != rank_right:
-        return -1 if rank_left < rank_right else 1
-    if left.null_rank != right.null_rank:
-        return -1 if left.null_rank < right.null_rank else 1
-    if left.null_rank == 0 and left.sort_value != right.sort_value:
-        left_value: Any = left.sort_value
-        right_value: Any = right.sort_value
-        result = -1 if left_value < right_value else 1
-        return result if direction == "asc" else -result
-    left_key = (left.name_key.encode("utf-8"), left.id.int)
-    right_key = (right.name_key.encode("utf-8"), right.id.int)
-    return (left_key > right_key) - (left_key < right_key)
