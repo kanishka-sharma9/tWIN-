@@ -2,6 +2,7 @@ from types import TracebackType
 from typing import Protocol, Self
 
 from twin.application.ports.file_repository import FileRepository
+from twin.application.ports.folder_read_repository import FolderReadRepository
 from twin.application.ports.folder_repository import FolderRepository
 from twin.application.ports.refresh_token_repository import RefreshTokenRepository
 from twin.application.ports.user_repository import UserRepository
@@ -16,6 +17,9 @@ class UnitOfWork(Protocol):
 
     @property
     def folders(self) -> FolderRepository: ...
+
+    @property
+    def folder_reads(self) -> FolderReadRepository: ...
 
     @property
     def users(self) -> UserRepository: ...

@@ -9,6 +9,7 @@ from sqlalchemy import func, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
+from twin.adapters.persistence.folder_reads import SqlFolderReadRepository
 from twin.adapters.persistence.models import (
     FileRow,
     FolderRow,
@@ -371,6 +372,7 @@ class SqlFileRepository:
             name_key=file.name.key,
             alter_key=file.alter.key,
             created_at=file.created_at,
+            modified_at=file.created_at,
         )
         try:
             # Roll back just the failed INSERT before looking up a concurrent winner.
@@ -392,6 +394,7 @@ class SqlUnitOfWork:
         self._session = session_factory()
         self.folders = FolderRepository(SqlFolderStorage(self._session))
         self.files = SqlFileRepository(self._session)
+        self.folder_reads = SqlFolderReadRepository(self._session)
         self._users = SqlUserRepository(self._session)
         self._vaults = SqlVaultRepository(self._session)
         self._refresh_tokens = SqlRefreshTokenRepository(self._session)
