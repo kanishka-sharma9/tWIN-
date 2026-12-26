@@ -12,7 +12,15 @@ depends_on = None
 def upgrade() -> None:
     op.add_column("files", sa.Column("content_type", sa.Text(), nullable=True))
     op.add_column("files", sa.Column("size_bytes", sa.BigInteger(), nullable=True))
-    op.add_column("files", sa.Column("modified_at", sa.DateTime(timezone=True), nullable=True, server_default=sa.func.now()))
+    op.add_column(
+        "files",
+        sa.Column(
+            "modified_at",
+            sa.DateTime(timezone=True),
+            nullable=True,
+            server_default=sa.func.now(),
+        ),
+    )
     op.execute("UPDATE files SET modified_at = created_at")
     op.alter_column("files", "modified_at", nullable=False)
     op.create_check_constraint(
