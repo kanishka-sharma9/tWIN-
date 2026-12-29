@@ -6,6 +6,12 @@
 - **Decisions:** D-002, D-005, D-006, D-008, D-069
 - **Flows:** FLOWS.md 5.4
 
+## Required app delivery
+
+Edit Name or Alter from the row using E08-S07. Recover from a taken pair and verify the updated sort position.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 A user can change a file's name, its alter, or both.
@@ -43,4 +49,4 @@ the sorted listing and retain selection by ID.
 
 Run the Factory audit with `ui` proof. Map each AC to evidence in
 `.verification/e05-s05/proof.md`. Capture Chromium screenshots and video at desktop 1280 px and phone 390 px
-using Swagger UI in the same directory.
+through the signed-in app. Save both recordings beside the proof file.

@@ -6,6 +6,12 @@
 - **Decisions:** D-004, D-039, D-036, D-069
 - **Flows:** FLOWS.md 5.6
 
+## Required app delivery
+
+Copy a selection through E08-S07. Enter fresh Alters, resolve a clash and verify originals and copies independently.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 A user can duplicate a file under a new pair.
@@ -46,4 +52,4 @@ edits on failure, marks conflicting rows and refreshes usage on success.
 
 Run the Factory audit with `ui` proof. Map each AC to evidence in
 `.verification/e05-s07/proof.md`. Capture Chromium screenshots and video at desktop 1280 px and phone 390 px
-using Swagger UI in the same directory.
+through the signed-in app. Save both recordings beside the proof file.

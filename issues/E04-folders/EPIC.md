@@ -33,5 +33,4 @@ See the [implementation plan](plan.md) for delivery order and integration proof.
 - Keep domain rules independent of FastAPI and SQLAlchemy. Wire use cases
   through the existing unit of work and bootstrap. Document success and
   error examples, run `npm run api:types` in frontend and commit both
-  generated files with each HTTP story. Capture Swagger proof at desktop
-  1280 and phone 390 as in E03-S03.
+  generated files with each HTTP story. Record desktop and phone evidence through the [working Explorer](../../docs/explorer/README.md).

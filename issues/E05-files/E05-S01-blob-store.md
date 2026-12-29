@@ -6,6 +6,12 @@
 - **Decisions:** D-001, D-028, D-024, D-068
 - **Flows:** FLOWS.md 5.1
 
+## Required app delivery
+
+Ship blob storage with S09 and S02. Upload a real file from Explorer and verify its size after reload. Include rollback and memory evidence.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 File bytes are stored safely inside PostgreSQL, behind an interface that lets them move elsewhere later.
@@ -17,7 +23,7 @@ Apply the [shared contract](EPIC.md#shared-contract).
 Expose a synchronous BlobStore on the unit of work. Bind it to the vault.
 `store(chunks) -> (blob_id, size_bytes)`, `open(blob_id) -> Iterator[bytes]`,
 `size(blob_id) -> int` and `delete(blob_id) -> None` share its transaction.
-Missing or foreign IDs raise the same BlobNotFound. No public route or screen.
+Missing or foreign IDs raise the same BlobNotFound. The upload screen consumes this internal port through S02.
 
 Add blobs keyed by (vault_id, id) with a nonnegative bigint size and
 blob_chunks keyed by (vault_id, blob_id, ordinal) with bytea payloads of
@@ -45,5 +51,5 @@ and copies must link a blob. Extend the memory fake and migration head tests.
 - **AC4** Fail mid-stream and after linking a file, then verify from another
   transaction that neither rows nor chunks survived.
 
-Run the Factory audit with `api` proof. Map each AC to evidence in
-`.verification/e05-s01/proof.md`. Attach SQL traces and memory measurements. No browser surface changes.
+Run the Factory audit with `ui` proof. Map each AC to evidence in
+`.verification/e05-s01/proof.md`. Attach SQL traces and memory measurements. Include the S02 upload recording in this delivery.

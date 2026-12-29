@@ -6,6 +6,12 @@
 - **Decisions:** D-036, D-035, D-068
 - **Flows:** FLOWS.md 5.1, 5.6
 
+## Required app delivery
+
+Show used and remaining storage and the per-file cap in Explorer with E08-S13 states. Reject an oversized upload, retry a smaller one and verify usage.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 Storage use is bounded per file and per vault.
@@ -21,7 +27,7 @@ startup. Lowering limits preserves existing data and reads.
 `GET /api/vault/usage` has no body. Return 200 with
 `{used_bytes,quota_bytes,max_file_bytes,remaining_bytes}`, clamping remaining
 to zero. Sum file size_bytes including deleted rows, excluding thumbnails
-and legacy identities without content. E08 shows loading, usage, full and
+and legacy identities without content. The Explorer shows loading, usage, full and
 retry states. The server always rechecks writes.
 
 Implement a shared application check for S02 and S07. Reject any oversized
@@ -47,4 +53,4 @@ Seed writes here and repeat via real upload and copy routes as they land.
 
 Run the Factory audit with `ui` proof. Map each AC to evidence in
 `.verification/e05-s09/proof.md`. Capture Chromium screenshots and video at desktop 1280 px and phone 390 px
-using Swagger UI in the same directory.
+through the signed-in app. Save both recordings beside the proof file.

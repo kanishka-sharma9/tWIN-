@@ -41,8 +41,7 @@ the path survives the refusal.
   on populated metadata, preserve it with a forward migration.
 - E05 must reuse the listing metadata columns and advance file modification
   time on edits. E06 must mark the whole deleted subtree so direct ID reads
-  cannot reach binned descendants. E08 owns browser navigation, edit mode,
-  drag and drop, and loading, empty and error states.
+  cannot reach binned descendants. The Explorer includes navigation, editing, loading, empty and error states. E08 adds drag gestures.
 
 ## Completion
 

@@ -6,6 +6,12 @@
 - **Decisions:** D-035
 - **Flows:** FLOWS.md 7.1
 
+## Required app delivery
+
+Open the E08-S11 bin from the sidebar. Show original paths, deletion times and the empty state. Ship with S01.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 A user can see what is in the bin.

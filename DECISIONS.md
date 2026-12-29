@@ -816,11 +816,11 @@ Gaps that no earlier decision covered, put to the owner on 2026-11-11.
 
 1. All CI checks pass (D-041).
 2. Every acceptance criterion has an automated test, or a written reason why it cannot have one.
-3. For frontend work, the feature has been exercised in a real browser through Claude in Chrome, wherever that is possible and necessary.
+3. Every user-facing change includes the signed-in screen, typed client and real service in the same PR. Start the frontend and backend from the same revision against a migrated database. Exercise the feature from the site at 1280 and 390 px, including a refusal and recovery. Reload to verify persisted changes, or inspect the downloaded bytes for exports. Record both journeys, inspect the recordings for readable results and link them in the PR. Disclose any seeded records. Swagger, mocks and isolated harnesses can supplement the evidence. They cannot establish that the site works.
 
 **Offered and not chosen as conditions of Done:** keeping `DECISIONS.md` and `FLOWS.md` in step (still expected under D-023, but not a gate), and the owner trying the feature personally.
 
-**How condition 3 sits beside D-022:** the Playwright tests stay as the repeatable browser tests that CI runs. The Claude in Chrome pass is hands-on verification while the story is being implemented.
+Updated on 2026-12-29. Use Playwright for repeatable app journeys. Internal work such as blob storage ships with the first user action that consumes it. Keep database tests and performance traces alongside the browser evidence.
 
 ### D-050 Python package and script name: twin
 

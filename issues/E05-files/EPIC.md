@@ -27,8 +27,7 @@ Factory marks the specifications Ready for review. Confirm or revise
 ## Shared contract
 
 
-E08 owns Explorer screens. E05
-supplies their contracts and the reusable S03 queue.
+Each change includes the corresponding Explorer actions from E08. Follow the [app roadmap](../ROADMAP.md) and deliver S01, S09 and S02 together.
 
 - Require bearer authentication via `get_current_vault` on every route.
   Never accept a vault ID. Scope files, folders, ancestors and blobs by

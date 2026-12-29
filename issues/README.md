@@ -27,7 +27,7 @@ A story is Done when:
 
 1. All CI checks pass.
 2. Every acceptance criterion has an automated test, or a written reason why it cannot have one.
-3. For frontend work, the feature has been exercised in a real browser through Claude in Chrome, wherever that is possible and necessary.
+3. Every user-facing change includes the signed-in screen, typed client and real service in the same PR. Start the frontend and backend from the same revision against a migrated database. Exercise the feature from the site at 1280 and 390 px, including a refusal and recovery. Reload to verify persisted changes, or inspect the downloaded bytes for exports. Record both journeys, inspect the recordings for readable results and link them in the PR. Disclose any seeded records. Swagger, mocks and isolated harnesses can supplement the evidence. They cannot establish that the site works.
 
 Stories are not sized or dated (D-048).
 
@@ -38,9 +38,9 @@ Stories are not sized or dated (D-048).
 - English text, written directly into the screens (D-045).
 - No up-front design: the story settles its own look using the shared tokens and components (D-046).
 
-## Suggested order
+## Delivery order
 
-Start with E01-S09, which moves the project into `backend/` and `frontend/`. Then build E01 to E07 in order. Build each E08 screen alongside the API story it depends on, so every slice can be seen working. E09 closes v1. E10 is the backlog.
+Follow the [working app roadmap](ROADMAP.md). E08 describes shared interactions delivered alongside the feature that needs them. Check the signed-in Explorer before starting E05. E09 repeats the integrated journeys for release. E10 stays in the backlog.
 
 ## Epics
 
@@ -142,14 +142,14 @@ Start with E01-S09, which moves the project into `backend/` and `frontend/`. The
 | [E08-S03](E08-explorer-ui/E08-S03-thumbnail-generation.md) | Thumbnail generation on first view | E05-S01, E05-S02 |
 | [E08-S04](E08-explorer-ui/E08-S04-grid-view.md) | Thumbnail grid view | E08-S02, E08-S03 |
 | [E08-S05](E08-explorer-ui/E08-S05-context-menu.md) | Right-click menu and toolbar actions | E08-S02 |
-| [E08-S06](E08-explorer-ui/E08-S06-upload-dialog.md) | Upload dialog with alter table and pattern helper | E05-S02, E05-S03, E03-S03, E08-S01 |
-| [E08-S07](E08-explorer-ui/E08-S07-rename-move-copy.md) | Rename, move and copy interactions | E05-S05, E05-S06, E05-S07, E04-S02, E04-S03, E08-S05 |
-| [E08-S08](E08-explorer-ui/E08-S08-selection-bulk.md) | Selection and bulk actions | E08-S02, E05-S06, E05-S08, E06-S01 |
+| [E08-S06](E08-explorer-ui/E08-S06-upload-dialog.md) | Upload dialog with alter table and pattern helper | E03-S03, E08-S01 |
+| [E08-S07](E08-explorer-ui/E08-S07-rename-move-copy.md) | Rename, move and copy interactions | E04-S02, E04-S03, E08-S01 |
+| [E08-S08](E08-explorer-ui/E08-S08-selection-bulk.md) | Selection and bulk actions | E08-S02 |
 | [E08-S09](E08-explorer-ui/E08-S09-keyboard-shortcuts.md) | Keyboard shortcuts | E08-S07, E08-S08 |
 | [E08-S10](E08-explorer-ui/E08-S10-drag-and-drop.md) | Drag and drop | E08-S06, E08-S07 |
-| [E08-S11](E08-explorer-ui/E08-S11-bin-view.md) | Recycle bin view | E06-S02, E06-S03, E06-S04, E08-S01 |
-| [E08-S12](E08-explorer-ui/E08-S12-search-and-goto.md) | Search box and Go-to dialog | E07-S01, E07-S02, E08-S01 |
-| [E08-S13](E08-explorer-ui/E08-S13-states.md) | Empty, loading and error states | E08-S01, E05-S09 |
+| [E08-S11](E08-explorer-ui/E08-S11-bin-view.md) | Recycle bin view | E08-S01 |
+| [E08-S12](E08-explorer-ui/E08-S12-search-and-goto.md) | Search box and Go-to dialog | E08-S01 |
+| [E08-S13](E08-explorer-ui/E08-S13-states.md) | Empty, loading and error states | E08-S01 |
 
 ### E09 Release readiness (local v1)
 

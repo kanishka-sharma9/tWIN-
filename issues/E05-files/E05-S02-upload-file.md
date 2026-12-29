@@ -6,6 +6,12 @@
 - **Decisions:** D-002, D-004, D-037, D-036, D-068
 - **Flows:** FLOWS.md 5.1
 
+## Required app delivery
+
+Deliver the E08-S06 single-file picker, editable Name and required Alter. Check the pair, correct a conflict, upload and reopen the destination.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 A user can add a file by giving it a name and an alter.
@@ -47,4 +53,4 @@ Propagate S09 errors. Skip thumbnail generation.
 
 Run the Factory audit with `ui` proof. Map each AC to evidence in
 `.verification/e05-s02/proof.md`. Capture Chromium screenshots and video at desktop 1280 px and phone 390 px
-using Swagger UI in the same directory.
+through the signed-in app. Save both recordings beside the proof file.

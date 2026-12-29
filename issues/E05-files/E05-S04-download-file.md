@@ -6,6 +6,12 @@
 - **Decisions:** D-039, D-028, D-037
 - **Flows:** FLOWS.md 5.3
 
+## Required app delivery
+
+Add Download to the row and touch menu. Save the selected file and compare bytes and filename with the original.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 A user can get a file back out, under its name.
@@ -42,4 +48,4 @@ release the snapshot and let the client report an incomplete transfer.
 
 Run the Factory audit with `ui` proof. Map each AC to evidence in
 `.verification/e05-s04/proof.md`. Capture Chromium screenshots and video at desktop 1280 px and phone 390 px
-using Swagger UI in the same directory.
+through the signed-in app. Save both recordings beside the proof file.

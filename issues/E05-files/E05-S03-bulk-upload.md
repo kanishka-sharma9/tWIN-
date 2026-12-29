@@ -6,6 +6,12 @@
 - **Decisions:** D-012, D-037, D-069
 - **Flows:** FLOWS.md 5.2
 
+## Required app delivery
+
+Extend E08-S06 to multiple files. Edit duplicate pairs, see per-row progress and retry only failed rows.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 A user can add many files in one go, each with its own alter.
@@ -15,7 +21,7 @@ A user can add many files in one go, each with its own alter.
 Apply the [shared contract](EPIC.md#shared-contract).
 
 Build a typed queue under `frontend/src` using the authenticated API client.
-E08-S06 owns the picker, editable table and optional prefix helper. Keep
+Include the E08-S06 picker, editable table and optional prefix helper. Keep
 a stable row ID, File object, name, Alter, destination, status and error
 in memory. No new endpoint or persistence.
 
@@ -45,4 +51,4 @@ the listing before retrying. Never silently resubmit successful rows.
 
 Run the Factory audit with `ui` proof. Map each AC to evidence in
 `.verification/e05-s03/proof.md`. Capture Chromium screenshots and video at desktop 1280 px and phone 390 px
-using a queue test harness in the same directory.
+through the signed-in app. Save both recordings beside the proof file.

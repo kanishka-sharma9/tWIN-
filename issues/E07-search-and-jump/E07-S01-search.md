@@ -6,6 +6,12 @@
 - **Decisions:** D-003, D-033
 - **Flows:** FLOWS.md 8.1
 
+## Required app delivery
+
+Search from the E08-S12 box by Name and Alter. Show no matches, clear the query and open a result in its folder.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 A user can find items by typing part of a name or an alter.

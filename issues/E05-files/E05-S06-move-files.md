@@ -6,6 +6,12 @@
 - **Decisions:** D-002, D-039, D-069
 - **Flows:** FLOWS.md 5.5
 
+## Required app delivery
+
+Select one or more files with E08-S08 and move via the E08-S07 destination picker. Check both folders after reload.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 A user can move one or many files to another folder.
@@ -41,4 +47,4 @@ source folders and the destination on success.
 
 Run the Factory audit with `ui` proof. Map each AC to evidence in
 `.verification/e05-s06/proof.md`. Capture Chromium screenshots and video at desktop 1280 px and phone 390 px
-using Swagger UI in the same directory.
+through the signed-in app. Save both recordings beside the proof file.

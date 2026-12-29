@@ -6,6 +6,12 @@
 - **Decisions:** D-039, D-028, D-069
 - **Flows:** FLOWS.md 5.3
 
+## Required app delivery
+
+Download selected files as ZIP from E08-S08. Disable mixed selections and verify archive entries and bytes.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 A user can download a selection in one go.
@@ -49,4 +55,4 @@ On late read failure abort without a successful archive footer.
 
 Run the Factory audit with `ui` proof. Map each AC to evidence in
 `.verification/e05-s08/proof.md`. Capture Chromium screenshots and video at desktop 1280 px and phone 390 px
-using Swagger UI in the same directory.
+through the signed-in app. Save both recordings beside the proof file.
