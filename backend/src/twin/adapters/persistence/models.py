@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import (
+    CheckConstraint,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -59,6 +60,21 @@ class FolderRow(Base):
     __tablename__ = "folders"
     __table_args__ = (
         UniqueConstraint("vault_id", "id", name="uq_folders_vault_id_id"),
+        ForeignKeyConstraint(
+            ["vault_id", "parent_id"], ["folders.vault_id", "folders.id"]
+        ),
+        CheckConstraint("parent_id <> id", name="not_self"),
+        CheckConstraint(
+            "parent_id IS NOT NULL OR deleted_at IS NULL", name="live_root"
+        ),
+        Index(
+            "uq_folders_live_sibling",
+            "vault_id",
+            "parent_id",
+            "name_key",
+            unique=True,
+            postgresql_where=text("deleted_at IS NULL AND parent_id IS NOT NULL"),
+        ),
         # Exactly one root (parent_id is null) per vault.
         Index(
             "uq_folders_vault_id_root",
@@ -70,7 +86,10 @@ class FolderRow(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
     vault_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("vaults.id"))
-    parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("folders.id"))
+    parent_id: Mapped[uuid.UUID | None]
+    name_key: Mapped[str] = mapped_column(Text)
+    modified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     name: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

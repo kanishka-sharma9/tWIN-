@@ -30,7 +30,11 @@ def seed(session: Session) -> FileIdentity:
     session.flush()
     session.add(VaultRow(id=vault, owner_id=user))
     session.flush()
-    session.add(FolderRow(id=root, vault_id=vault, name="Home"))
+    session.add(
+        FolderRow(
+            id=root, vault_id=vault, name="Home", name_key="home", modified_at=NOW
+        )
+    )
     session.flush()
     return FileIdentity(uuid4(), vault, root, FileName("Café.pdf"), Alter("April"), NOW)
 
@@ -57,7 +61,12 @@ def test_case_distinct_pairs_preserve_case_and_trim_alter(db_session: Session) -
 def test_pair_combinations_and_precheck_across_folders(db_session: Session) -> None:
     root = seed(db_session)
     docs = FolderRow(
-        id=uuid4(), vault_id=root.vault_id, parent_id=root.folder_id, name="Docs"
+        id=uuid4(),
+        vault_id=root.vault_id,
+        parent_id=root.folder_id,
+        name="Docs",
+        name_key="docs",
+        modified_at=NOW,
     )
     db_session.add(docs)
     db_session.flush()
@@ -117,13 +126,19 @@ def test_foreign_folder_and_ancestor_are_rejected(db_session: Session) -> None:
             .where(FileRow.id == first.id)
             .values(folder_id=other.folder_id)
         )
-    db_session.execute(
-        update(FolderRow)
-        .where(FolderRow.id == first.folder_id)
-        .values(parent_id=other.folder_id)
+    with (
+        pytest.raises(IntegrityError, match="fk_folders_vault_id_folders"),
+        db_session.begin_nested(),
+    ):
+        db_session.execute(
+            update(FolderRow)
+            .where(FolderRow.id == first.folder_id)
+            .values(parent_id=other.folder_id)
+        )
+    assert (
+        files.find_conflicts(first.vault_id, [first.pair])[first.pair].folder_path
+        == "Home"
     )
-    with pytest.raises(FolderNotFound):
-        files.find_conflicts(first.vault_id, [first.pair])
 
 
 def test_other_integrity_errors_propagate_and_caller_can_roll_back(
