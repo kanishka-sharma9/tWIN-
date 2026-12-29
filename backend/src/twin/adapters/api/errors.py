@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from twin.application.folder_listing import InvalidFolderCursor
 from twin.domain.email import InvalidEmail
 from twin.domain.errors import DomainError
 from twin.domain.files import FolderNotFound
@@ -47,6 +48,7 @@ class ErrorResponse(BaseModel):
 STATUS_BY_ERROR: dict[type[DomainError], int] = {
     InvalidEmail: 422,
     FolderNotFound: 404,
+    InvalidFolderCursor: 422,
     FolderCycle: 409,
     FolderNameTaken: 409,
     RootFolderProtected: 409,

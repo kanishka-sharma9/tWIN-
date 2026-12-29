@@ -1,10 +1,18 @@
 from collections.abc import Collection
 from dataclasses import replace
 from datetime import datetime
+from functools import cmp_to_key
 from types import TracebackType
-from typing import Self
+from typing import Any, Self
 from uuid import UUID
 
+from twin.application.ports.folder_read_repository import (
+    CursorPosition,
+    Direction,
+    FolderChild,
+    FolderContent,
+    Sort,
+)
 from twin.application.ports.folder_repository import FolderRepository
 from twin.domain.email import Email
 from twin.domain.files import (
@@ -194,6 +202,187 @@ class MemoryFileRepository:
         return file
 
 
+class MemoryFolderReadRepository:
+    """Store-backed read adapter for unit tests that use MemoryUnitOfWork."""
+
+    def __init__(self, stored: MemoryStore, pending: MemoryStore) -> None:
+        self._stored = stored
+        self._pending = pending
+
+    def _folders(self) -> list[Folder]:
+        by_id = {
+            folder.id: folder
+            for folder in [*self._stored.folders, *self._pending.folders]
+        }
+        return list(by_id.values())
+
+    def _files(self) -> list[FileIdentity]:
+        return [*self._stored.files, *self._pending.files]
+
+    def get_live_folder(self, vault_id: UUID, folder_id: UUID) -> bool:
+        return any(
+            folder.vault_id == vault_id
+            and folder.id == folder_id
+            and folder.deleted_at is None
+            for folder in self._folders()
+        )
+
+    def breadcrumbs(self, vault_id: UUID, folder_id: UUID) -> list[tuple[UUID, str]]:
+        folders = {
+            folder.id: folder
+            for folder in self._folders()
+            if folder.vault_id == vault_id
+        }
+        result: list[tuple[UUID, str]] = []
+        seen: set[UUID] = set()
+        current: UUID | None = folder_id
+        while current is not None:
+            folder = folders.get(current)
+            if folder is None or folder.deleted_at is not None or current in seen:
+                raise FolderNotFound("Folder not found.")
+            result.append((current, folder.name.value))
+            seen.add(current)
+            current = folder.parent_id
+        return list(reversed(result))
+
+    def children(
+        self, vault_id: UUID, folder_id: UUID, after: CursorPosition | None, limit: int
+    ) -> list[FolderChild]:
+        folders = [
+            folder
+            for folder in self._folders()
+            if folder.vault_id == vault_id
+            and folder.parent_id == folder_id
+            and folder.deleted_at is None
+        ]
+        result = [
+            FolderChild(
+                folder.id,
+                folder.name.value,
+                folder.name.key,
+                any(
+                    child.vault_id == vault_id
+                    and child.parent_id == folder.id
+                    and child.deleted_at is None
+                    for child in self._folders()
+                ),
+            )
+            for folder in folders
+        ]
+        result.sort(key=lambda item: (item.name_key.encode("utf-8"), item.id.int))
+        if after is not None:
+            result = [
+                item
+                for item in result
+                if (item.name_key.encode("utf-8"), item.id.int)
+                > (after.name_key.encode("utf-8"), after.item_id.int)
+            ]
+        return result[:limit]
+
+    def contents(
+        self,
+        vault_id: UUID,
+        folder_id: UUID,
+        sort: Sort,
+        direction: Direction,
+        after: CursorPosition | None,
+        limit: int,
+    ) -> list[FolderContent]:
+        result: list[FolderContent] = []
+        for folder in self._folders():
+            if (
+                folder.vault_id == vault_id
+                and folder.parent_id == folder_id
+                and folder.deleted_at is None
+            ):
+                value = {
+                    "name": folder.name.key,
+                    "alter": None,
+                    "type": "Folder",
+                    "size": None,
+                    "modified": folder.modified_at,
+                }[sort]
+                result.append(
+                    FolderContent(
+                        "folder",
+                        folder.id,
+                        folder.name.value,
+                        folder.name.key,
+                        None,
+                        "Folder",
+                        None,
+                        folder.modified_at,
+                        value,
+                        int(value is None),
+                    )
+                )
+        for file in self._files():
+            if file.vault_id == vault_id and file.folder_id == folder_id:
+                value = {
+                    "name": file.name.key,
+                    "alter": file.alter.key,
+                    "type": None,
+                    "size": None,
+                    "modified": file.created_at,
+                }[sort]
+                result.append(
+                    FolderContent(
+                        "file",
+                        file.id,
+                        file.name.value,
+                        file.name.key,
+                        file.alter.value,
+                        None,
+                        None,
+                        file.created_at,
+                        value,
+                        int(value is None),
+                    )
+                )
+
+        def compare(left: FolderContent, right: FolderContent) -> int:
+            lrank = 0 if left.kind == "folder" else 1
+            rrank = 0 if right.kind == "folder" else 1
+            if lrank != rrank:
+                return -1 if lrank < rrank else 1
+            if left.null_rank != right.null_rank:
+                return -1 if left.null_rank < right.null_rank else 1
+            if left.null_rank == 0 and left.sort_value != right.sort_value:
+                left_value: Any = left.sort_value
+                right_value: Any = right.sort_value
+                result = -1 if left_value < right_value else 1
+                return result if direction == "asc" else -result
+            left_tie = (left.name_key.encode("utf-8"), left.id.int)
+            right_tie = (right.name_key.encode("utf-8"), right.id.int)
+            return (left_tie > right_tie) - (left_tie < right_tie)
+
+        result.sort(key=cmp_to_key(compare))
+        if after is not None:
+
+            def follows(item: FolderContent) -> bool:
+                return (
+                    compare(
+                        item,
+                        FolderContent(
+                            "folder" if after.rank == 0 else "file",
+                            after.item_id,
+                            after.name_key,
+                            after.name_key,
+                            None,
+                            None,
+                            None,
+                            item.modified_at,
+                            after.value,
+                            after.null_rank,
+                        ),
+                    )
+                    > 0
+                )
+
+            result = [item for item in result if follows(item)]
+        return result[:limit]
+
+
 class MemoryUnitOfWork:
     """In-memory fake of the `UnitOfWork` port: nothing is stored until `commit()`."""
 
@@ -202,6 +391,7 @@ class MemoryUnitOfWork:
         self._pending = MemoryStore()
         self.folders = FolderRepository(MemoryFolderStorage(store, self._pending))
         self.files = MemoryFileRepository(store, self._pending)
+        self.folder_reads = MemoryFolderReadRepository(store, self._pending)
         self.users = MemoryUserRepository(store, self._pending)
         self.vaults = MemoryVaultRepository(store, self._pending)
         self.refresh_tokens = MemoryRefreshTokenRepository(dict(store.refresh_tokens))

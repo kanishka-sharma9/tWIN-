@@ -6,6 +6,12 @@
 - **Decisions:** D-008, D-035
 - **Flows:** FLOWS.md 7.2
 
+## Required app delivery
+
+Restore from the bin. Resolve a name clash, then open the restored path and verify contents.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 A user can bring a deleted item back, even if its pair has since been taken.

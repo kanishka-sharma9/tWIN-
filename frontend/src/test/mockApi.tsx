@@ -31,6 +31,15 @@ export type Routes = Record<string, Handler | undefined>;
  */
 export function mockApi(routes: Routes = {}) {
 	const table: Routes = {
+		"GET /api/folders/root": () => jsonResponse({ id: "root", name: "Home" }),
+		"GET /api/folders/root/children": () =>
+			jsonResponse({ items: [], next_cursor: null }),
+		"GET /api/folders/root/contents": () =>
+			jsonResponse({
+				items: [],
+				breadcrumbs: [{ id: "root", name: "Home" }],
+				next_cursor: null,
+			}),
 		"POST /api/auth/refresh": () =>
 			jsonResponse(errorBody("invalid_refresh_token", "No session."), 401),
 		"GET /api/auth/providers": () => jsonResponse({ google: false }),
@@ -46,7 +55,10 @@ export function mockApi(routes: Routes = {}) {
 }
 
 export function signedInServer(user = USER): Routes {
-	return { "POST /api/auth/refresh": () => jsonResponse(tokens(user)) };
+	return {
+		"GET /api/auth/me": () => jsonResponse(user),
+		"POST /api/auth/refresh": () => jsonResponse(tokens(user)),
+	};
 }
 
 /** Renders the whole app (router, auth state, pages) at `route`. */

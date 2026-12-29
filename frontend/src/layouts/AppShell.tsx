@@ -18,7 +18,7 @@ export function AppShell() {
 				>
 					tWIN!!
 				</Link>
-				<nav className="ml-auto flex min-w-0 items-center gap-3">
+				<nav className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-3">
 					<Link
 						to="/account"
 						className="inline-flex min-h-11 min-w-0 items-center truncate text-sm underline-offset-4 hover:underline"
@@ -27,7 +27,7 @@ export function AppShell() {
 					</Link>
 					<Button
 						variant="outline"
-						className="border-navbar-foreground/40 hover:bg-navbar-foreground hover:text-navbar"
+						className="border-navbar-foreground/40 hover:bg-navbar-foreground hover:text-navbar shrink-0 whitespace-nowrap"
 						disabled={leaving}
 						onClick={() => {
 							setLeaving(true);
@@ -38,7 +38,7 @@ export function AppShell() {
 					</Button>
 				</nav>
 			</header>
-			<main className="mx-auto w-full max-w-3xl p-4 sm:p-8">
+			<main className="app-body">
 				<Outlet />
 			</main>
 		</div>

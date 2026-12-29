@@ -98,7 +98,7 @@ Never fetch bytes or generate thumbnails while browsing.
   the pair uniqueness suite.
 
 Regenerate OpenAPI and TypeScript. Demonstrate expansion, reversed Alter
-order and a second page in Swagger. Map AC1–AC5 in
-`.verification/e04-s04/proof.md`. E08 owns rendering and scroll state.
+order and page navigation in the app. Map AC1–AC5 in
+`.verification/e04-s04/proof.md`. Use the signed-in Explorer for the folder journey.
 
-Run the Factory audit and capture Swagger screenshots and video in Chromium at desktop (1280 px) and phone (390 px) in the same directory as proof.md.
+Run the Factory audit and capture signed-in Explorer screenshots and video in Chromium at desktop (1280 px) and phone (390 px) in the same directory as proof.md.

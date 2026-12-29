@@ -6,6 +6,12 @@
 - **Decisions:** D-035
 - **Flows:** FLOWS.md 7.3
 
+## Required app delivery
+
+Confirm a permanent deletion and empty the bin. Demonstrate cancellation first and verify storage reclaimed after confirmation.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 A user can remove items for good and reclaim space.

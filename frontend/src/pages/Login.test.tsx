@@ -33,9 +33,7 @@ describe("Login", () => {
 		mockApi({ "POST /api/auth/login": () => jsonResponse(tokens()) });
 		renderApp("/login");
 		await logIn();
-		expect(
-			await screen.findByText("This vault is empty. Files will appear here."),
-		).toBeInTheDocument();
+		expect(await screen.findByText("This folder is empty")).toBeInTheDocument();
 		expect(screen.getByText("ada@example.com")).toBeInTheDocument();
 	});
 

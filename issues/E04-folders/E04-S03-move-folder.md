@@ -61,7 +61,7 @@ can cancel after a refusal by sending nothing.
   racing to one destination. Assert one success and the specific 409.
 
 Regenerate OpenAPI and TypeScript. Capture the clash, retry and cycle refusal
-in Swagger and map AC1–AC5 in `.verification/e04-s03/proof.md`.
-Drag gestures and destination pickers belong to E08. Folder copy is E10-S07.
+in the app and map AC1–AC5 in `.verification/e04-s03/proof.md`.
+Include a destination picker in the integrated Explorer. Drag gestures follow in E08. Folder copy is E10-S07.
 
-Run the Factory audit and capture Swagger screenshots and video in Chromium at desktop (1280 px) and phone (390 px) in the same directory as proof.md.
+Run the Factory audit and capture signed-in Explorer screenshots and video in Chromium at desktop (1280 px) and phone (390 px) in the same directory as proof.md.

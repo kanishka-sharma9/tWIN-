@@ -66,7 +66,7 @@ or cancels an unsaved rename. A clash keeps the attempted text editable.
   trailing dot, trailing space, 255/256 characters and extra `vault_id`.
 
 Regenerate OpenAPI and TypeScript. Record creation, case-only rename and a
-clash in Swagger with AC1–AC4 evidence in `.verification/e04-s02/proof.md`.
-The listing endpoint follows in S04. No Explorer components or delete route.
+clash in the app with AC1–AC4 evidence in `.verification/e04-s02/proof.md`.
+The integrated walkthrough follows in S04.
 
-Run the Factory audit and capture Swagger screenshots and video in Chromium at desktop (1280 px) and phone (390 px) in the same directory as proof.md.
+Run the Factory audit and capture signed-in Explorer screenshots and video in Chromium at desktop (1280 px) and phone (390 px) in the same directory as proof.md.

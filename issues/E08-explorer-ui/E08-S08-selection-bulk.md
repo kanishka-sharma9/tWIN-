@@ -2,7 +2,7 @@
 
 - **Epic:** E08 Explorer UI
 - **Status:** Draft
-- **Depends on:** E08-S02, E05-S06, E05-S08, E06-S01
+- **Depends on:** E08-S02
 - **Decisions:** D-011
 - **Flows:** None
 

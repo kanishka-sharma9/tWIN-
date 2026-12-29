@@ -4,7 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 // Needs the API running (`npm run e2e:full` starts it). Every test uses its own email.
 const PASSWORD = "S3cret-passphrase-Zq9";
 const NEW_PASSWORD = "A brand new passphrase 42";
-const EMPTY_VAULT = "This vault is empty. Files will appear here.";
+const EMPTY_VAULT = "This folder is empty";
 
 let counter = 0;
 function uniqueEmail() {

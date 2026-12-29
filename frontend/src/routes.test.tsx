@@ -9,7 +9,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-const EMPTY = "This vault is empty. Files will appear here.";
+const EMPTY = "This folder is empty";
 
 describe("routing", () => {
 	it("redirects signed-out access to / to /login", async () => {

@@ -49,9 +49,7 @@ describe("SignUp", () => {
 			screen.getByLabelText("Password"),
 			"correct horse 1{Enter}",
 		);
-		expect(
-			await screen.findByText("This vault is empty. Files will appear here."),
-		).toBeInTheDocument();
+		expect(await screen.findByText("This folder is empty")).toBeInTheDocument();
 		const signup = fetchMock.mock.calls
 			.map(([request]) => request as Request)
 			.find((request) => request.url.endsWith("/api/auth/signup"));

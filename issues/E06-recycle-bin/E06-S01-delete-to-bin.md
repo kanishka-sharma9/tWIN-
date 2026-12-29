@@ -6,6 +6,12 @@
 - **Decisions:** D-008, D-035
 - **Flows:** FLOWS.md 7.1
 
+## Required app delivery
+
+Move a file and a populated folder to the bin from Explorer. Show their disappearance and the matching bin entries. Ship with S02.
+
+Follow the [app evidence requirements](../ROADMAP.md) in this delivery.
+
 ## Goal
 
 A user can delete files and folders without losing them for good.
