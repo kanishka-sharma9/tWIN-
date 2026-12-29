@@ -16,7 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from twin.domain.email import InvalidEmail
 from twin.domain.errors import DomainError
 from twin.domain.files import FolderNotFound
-from twin.domain.folders import FolderNameTaken, RootFolderProtected
+from twin.domain.folders import FolderCycle, FolderNameTaken, RootFolderProtected
 from twin.domain.identity import AccountExists, IdentityRejected, ProviderDisabled
 from twin.domain.password import NoPassword, WeakPassword, WrongPassword
 from twin.domain.session import (
@@ -47,6 +47,7 @@ class ErrorResponse(BaseModel):
 STATUS_BY_ERROR: dict[type[DomainError], int] = {
     InvalidEmail: 422,
     FolderNotFound: 404,
+    FolderCycle: 409,
     FolderNameTaken: 409,
     RootFolderProtected: 409,
     EmailTaken: 409,
