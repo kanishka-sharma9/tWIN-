@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { api, unwrap } from "@/api/client";
 import { errorMessage } from "@/api/errors";
@@ -6,7 +7,12 @@ import { Button } from "@/components/ui/Button";
 import { FormMessage, PasswordField } from "@/components/ui/Field";
 
 export function Account() {
-	const user = useUser();
+	const signedIn = useUser();
+	const profile = useQuery({
+		queryKey: ["profile", signedIn.id],
+		queryFn: () => unwrap(api.GET("/api/auth/me")),
+	});
+	const user = profile.data ?? signedIn;
 	const [current, setCurrent] = useState("");
 	const [next, setNext] = useState("");
 	const [confirm, setConfirm] = useState("");

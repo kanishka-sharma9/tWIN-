@@ -6,6 +6,11 @@ const { defaultBrowserType: _ignored, ...iphone } = devices["iPhone 14"];
 const desktop = { viewport: { width: 1280, height: 800 } };
 
 // `npm run e2e:full` also starts the database and the API; otherwise they must already be running.
+function recordExplorer(size: { width: number; height: number }) {
+	return process.env.EXPLORER_DEMO
+		? { video: { mode: "on" as const, size }, baseURL: "http://127.0.0.1:5173" }
+		: {};
+}
 const full = Boolean(process.env.E2E_FULL);
 
 export default defineConfig({
@@ -18,11 +23,19 @@ export default defineConfig({
 	projects: [
 		{
 			name: "chromium-desktop",
-			use: { ...devices["Desktop Chrome"], ...desktop },
+			use: {
+				...devices["Desktop Chrome"],
+				...desktop,
+				...recordExplorer(desktop.viewport),
+			},
 		},
 		{
 			name: "chromium-phone",
-			use: { ...iphone, browserName: "chromium" },
+			use: {
+				...iphone,
+				browserName: "chromium",
+				...recordExplorer(iphone.viewport),
+			},
 		},
 		{
 			name: "firefox-desktop",
