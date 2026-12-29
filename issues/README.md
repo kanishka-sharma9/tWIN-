@@ -50,7 +50,7 @@ Start with E01-S09, which moves the project into `backend/` and `frontend/`. The
 | [E02](E02-accounts/EPIC.md) | Accounts and login | A person can create an account with email + password or Google, gets a private vault, and stays logged in. | 8 | Done |
 | [E03](E03-naming-core/EPIC.md) | Naming core | The dual-name rule is enforced in one place and cannot be bypassed, even by simultaneous requests. | 3 | Ready |
 | [E04](E04-folders/EPIC.md) | Folders | Users can build and rearrange a folder tree like Explorer's. | 4 | Ready |
-| [E05](E05-files/EPIC.md) | Files | Files can be brought in, taken out, renamed, moved and copied without ever breaking the pair rule. | 9 | Draft |
+| [E05](E05-files/EPIC.md) | Files | Files can be brought in, taken out, renamed, moved and copied without ever breaking the pair rule. | 9 | Ready |
 | [E06](E06-recycle-bin/EPIC.md) | Recycle bin | Deleting is safe: items go to a bin, free their pair, and can come back. | 4 | Draft |
 | [E07](E07-search-and-jump/EPIC.md) | Search and jump | Any file can be found by either name, or opened directly by its pair. | 2 | Draft |
 | [E08](E08-explorer-ui/EPIC.md) | Explorer UI | The app looks and behaves like a desktop file explorer, with Alter as a first-class column. | 13 | Draft |
@@ -107,15 +107,15 @@ Start with E01-S09, which moves the project into `backend/` and `frontend/`. The
 
 | ID | Story | Depends on |
 |---|---|---|
-| [E05-S01](E05-files/E05-S01-blob-store.md) | Blob store port and PostgreSQL adapter | E01-S03 |
-| [E05-S02](E05-files/E05-S02-upload-file.md) | Upload one file with its alter | E03-S02, E04-S01, E05-S01 |
+| [E05-S01](E05-files/E05-S01-blob-store.md) | Blob store port and PostgreSQL adapter | E01-S03, E04-S04 |
+| [E05-S02](E05-files/E05-S02-upload-file.md) | Upload one file with its alter | E03-S02, E04-S04, E05-S09 |
 | [E05-S03](E05-files/E05-S03-bulk-upload.md) | Upload several files | E05-S02, E03-S03 |
 | [E05-S04](E05-files/E05-S04-download-file.md) | Download one file | E05-S02 |
-| [E05-S05](E05-files/E05-S05-rename-file.md) | Rename a name or an alter | E03-S02 |
+| [E05-S05](E05-files/E05-S05-rename-file.md) | Rename a name or an alter | E03-S02, E05-S02 |
 | [E05-S06](E05-files/E05-S06-move-files.md) | Move files | E05-S02, E04-S01 |
-| [E05-S07](E05-files/E05-S07-copy-files.md) | Copy files | E05-S02 |
+| [E05-S07](E05-files/E05-S07-copy-files.md) | Copy files | E05-S02, E05-S04, E05-S09 |
 | [E05-S08](E05-files/E05-S08-bulk-download.md) | Download several items as a zip | E05-S04 |
-| [E05-S09](E05-files/E05-S09-limits.md) | Upload size and vault quota | E05-S02 |
+| [E05-S09](E05-files/E05-S09-limits.md) | Upload size and vault quota | E05-S01 |
 
 ### E06 Recycle bin
 

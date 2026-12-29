@@ -1,30 +1,49 @@
 # E05-S01 Blob store port and PostgreSQL adapter
 
 - **Epic:** E05 Files
-- **Status:** Draft
-- **Depends on:** E01-S03
-- **Decisions:** D-001, D-028
+- **Status:** Ready
+- **Depends on:** E01-S03, E04-S04
+- **Decisions:** D-001, D-028, D-024, D-068
 - **Flows:** FLOWS.md 5.1
 
 ## Goal
 
 File bytes are stored safely inside PostgreSQL, behind an interface that lets them move elsewhere later.
 
-## Scope
+## Contract
 
-- `BlobStore` port: store a stream, open a stream, delete, report size.
-- PostgreSQL adapter that keeps bytes in their own table, apart from the file rows.
-- Reading and writing in pieces, so a large file is never held whole in memory.
-- An in-memory fake for tests.
+Apply the [shared contract](EPIC.md#shared-contract).
+
+Expose a synchronous BlobStore on the unit of work. Bind it to the vault.
+`store(chunks) -> (blob_id, size_bytes)`, `open(blob_id) -> Iterator[bytes]`,
+`size(blob_id) -> int` and `delete(blob_id) -> None` share its transaction.
+Missing or foreign IDs raise the same BlobNotFound. No public route or screen.
+
+Add blobs keyed by (vault_id, id) with a nonnegative bigint size and
+blob_chunks keyed by (vault_id, blob_id, ordinal) with bytea payloads of
+1–1,048,576 bytes. Read in zero-based ordinal order with bounded fetches.
+Zero bytes means a header and no chunks. Cascade header deletion to chunks.
+Add a nullable unique composite reference from files (vault_id, blob_id)
+to blobs for legacy rows. Restrict deletion while referenced. New uploads
+and copies must link a blob. Extend the memory fake and migration head tests.
 
 ## Acceptance criteria
 
-- Listing and search queries never load file bytes.
-- A stored file reads back byte-for-byte identical.
-- Uploading and downloading a file at the size limit keeps memory use flat.
-- The same tests pass against the PostgreSQL adapter and the fake.
+- **AC1** Listing and pair queries never load bytes.
+- **AC2** Both adapters preserve byte order and size.
+- **AC3** Production memory stays bounded.
+- **AC4** File and bytes commit together.
 
-## Open questions
+## Verification
 
-- Chunked rows or PostgreSQL large objects?
-- Do the bytes and the file row share one transaction, and how does the port express that?
+- **AC1** Trace SQL on a populated upgrade and confirm neither blob table is read.
+- **AC2** Run one contract suite on the fake and PostgreSQL at 0, 1, chunk ±1 and
+  exact chunk boundaries. Compare bytes and exercise deletion and foreign IDs.
+- **AC3** Stream generated 10 MB and 100 MB inputs to a counting sink via PostgreSQL.
+  Compare peak process RSS after warmup, allowing at most 8 MiB growth. Exclude fake
+  storage.
+- **AC4** Fail mid-stream and after linking a file, then verify from another
+  transaction that neither rows nor chunks survived.
+
+Run the Factory audit with `api` proof. Map each AC to evidence in
+`.verification/e05-s01/proof.md`. Attach SQL traces and memory measurements. No browser surface changes.

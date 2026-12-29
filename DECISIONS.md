@@ -72,6 +72,8 @@ Every product and technical decision for the dual-name file explorer, with the o
 | D-065 | E02-S06 build choices: auth state, routes, messages and dev proxy | Proposed |
 | D-066 | E03 validation and pair availability | Proposed |
 | D-067 | E04 default folder names and paging | Accepted |
+| D-068 | File storage and limits | Proposed |
+| D-069 | File selection and edit behavior | Proposed |
 
 ---
 
@@ -1079,3 +1081,31 @@ Gaps that no earlier decision covered, put to the owner on 2026-11-11.
   Continuing after the last returned sort key avoids skipping or repeating
   unchanged rows when earlier siblings are added or removed. Offset paging
   would require scanning past earlier rows and shifts when those rows change.
+
+### D-068 File storage and limits
+
+**Status** Proposed for E05
+
+- Store ordered 1 MiB chunks in PostgreSQL. Ordinary rows support foreign
+  keys and rollback with the file in one unit of work. This adds rows per
+  file but avoids separate large-object lifecycle management.
+- Start with 100,000,000 bytes per file and 5,000,000,000 per vault.
+  These are configurable trial values from D-036 pending capacity review.
+  Sum stored file sizes under the vault write lock to avoid a second
+  counter that could drift. Measure lock time before adding a counter.
+  D-035 already counts binned files. Copies own their bytes per flow 5.6.
+
+### D-069 File selection and edit behavior
+
+**Status** Proposed for E05
+
+- Limit selections to 100 files to match pair availability. Run up to
+  three uploads concurrently so small files can finish during a long upload.
+  Flow 5.2 already specifies independent results after preflight.
+- Move or copy a selection atomically. A failed request leaves one
+  selection to correct and retry. This can hold the vault lock longer
+  during a large copy. Keep ZIP selection file-only until recursive
+  traversal, archive paths and folder limits have a separate design.
+- Warn before changing or removing a final extension in the editor because
+  this may change the opening application. Keep API validation independent
+  of the interaction. Preserve the lowercase extension rule.
