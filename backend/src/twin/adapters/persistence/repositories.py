@@ -247,6 +247,18 @@ class SqlFolderStorage:
                 raise
             raise FolderNameTaken("A folder with this name already exists.") from error
 
+    def child_keys(self, vault_id: UUID, parent_id: UUID, prefix: str) -> set[str]:
+        return set(
+            self._session.scalars(
+                select(FolderRow.name_key).where(
+                    FolderRow.vault_id == vault_id,
+                    FolderRow.parent_id == parent_id,
+                    FolderRow.deleted_at.is_(None),
+                    FolderRow.name_key.startswith(prefix, autoescape=True),
+                )
+            )
+        )
+
     def insert(self, folder: Folder) -> None:
         with self._write():
             self._session.add(

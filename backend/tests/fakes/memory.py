@@ -142,6 +142,13 @@ class MemoryFolderStorage:
     def get(self, vault_id: UUID, folder_id: UUID) -> Folder | None:
         return self.live(vault_id).get(folder_id)
 
+    def child_keys(self, vault_id: UUID, parent_id: UUID, prefix: str) -> set[str]:
+        return {
+            folder.name.key
+            for folder in self.live(vault_id).values()
+            if folder.parent_id == parent_id and folder.name.key.startswith(prefix)
+        }
+
     def insert(self, folder: Folder) -> None:
         if any(
             row.id == folder.id

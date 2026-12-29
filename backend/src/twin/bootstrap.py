@@ -17,6 +17,7 @@ from twin.adapters.ratelimit.memory_login_limiter import MemoryLoginLimiter
 from twin.adapters.system_clock import SystemClock
 from twin.application.change_password import ChangePassword
 from twin.application.create_user import CreateUser
+from twin.application.folders import FolderWrites
 from twin.application.ports.identity_provider import IdentityProvider
 from twin.application.reset_password import ResetPassword
 from twin.application.sessions import Sessions
@@ -47,6 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "Set TWIN_JWT_SECRET (at least 32 characters) to start the API."
         )
     clock = SystemClock()
+    app.state.folder_writes = FolderWrites(clock)
     hasher = Argon2PasswordHasher()
     tokens = JwtAccessTokens(
         settings.jwt_secret.get_secret_value(),
