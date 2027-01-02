@@ -2,6 +2,8 @@
 
 ## Starting point
 
+D-068 and D-069 are accepted. Use PostgreSQL behind BlobStore for now. Future S3 writes require reconciliation outside the database transaction.
+
 Start from the integrated Explorer in PR #34. Check the current migration head and use E04’s vault lock.
 Reuse FileRow content_type, size_bytes and modified_at. Preserve existing
 identities with unknown sizes. Never synthesize empty files for them.
