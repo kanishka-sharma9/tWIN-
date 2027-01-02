@@ -72,8 +72,8 @@ Every product and technical decision for the dual-name file explorer, with the o
 | D-065 | E02-S06 build choices: auth state, routes, messages and dev proxy | Proposed |
 | D-066 | E03 validation and pair availability | Proposed |
 | D-067 | E04 default folder names and paging | Accepted |
-| D-068 | File storage and limits | Proposed |
-| D-069 | File selection and edit behavior | Proposed |
+| D-068 | File storage and limits | Accepted |
+| D-069 | File selection and edit behavior | Accepted |
 
 ---
 
@@ -1084,11 +1084,13 @@ Updated on 2026-12-29. Use Playwright for repeatable app journeys. Internal work
 
 ### D-068 File storage and limits
 
-**Status** Proposed for E05
+**Status** Accepted for E05
 
 - Store ordered 1 MiB chunks in PostgreSQL. Ordinary rows support foreign
   keys and rollback with the file in one unit of work. This adds rows per
   file but avoids separate large-object lifecycle management.
+- Keep PostgreSQL behind BlobStore. A future S3 adapter will require
+  reconciliation for nontransactional writes.
 - Start with 100,000,000 bytes per file and 5,000,000,000 per vault.
   These are configurable trial values from D-036 pending capacity review.
   Sum stored file sizes under the vault write lock to avoid a second
@@ -1097,7 +1099,7 @@ Updated on 2026-12-29. Use Playwright for repeatable app journeys. Internal work
 
 ### D-069 File selection and edit behavior
 
-**Status** Proposed for E05
+**Status** Accepted for E05
 
 - Limit selections to 100 files to match pair availability. Run up to
   three uploads concurrently so small files can finish during a long upload.

@@ -13,6 +13,13 @@ type Pair = tuple[FileName, Alter]
 
 
 @dataclass(frozen=True)
+class Content:
+    blob_id: UUID
+    size_bytes: int
+    content_type: str
+
+
+@dataclass(frozen=True)
 class FileIdentity:
     id: UUID
     vault_id: UUID
@@ -20,6 +27,7 @@ class FileIdentity:
     name: FileName
     alter: Alter
     created_at: datetime
+    content: Content | None = None
 
     @property
     def pair(self) -> Pair:

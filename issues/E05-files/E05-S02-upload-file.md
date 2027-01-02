@@ -1,7 +1,7 @@
 # E05-S02 Upload one file with its alter
 
 - **Epic:** E05 Files
-- **Status:** Ready
+- **Status:** Done
 - **Depends on:** E03-S02, E04-S04, E05-S09
 - **Decisions:** D-002, D-004, D-037, D-036, D-068
 - **Flows:** FLOWS.md 5.1

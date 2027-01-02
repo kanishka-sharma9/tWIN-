@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend/src/twin/settings.py -> the repository root, where .env lives.
@@ -16,6 +16,8 @@ class Settings(BaseSettings):
 
     host: str = "127.0.0.1"
     port: int = 8000
+    max_file_bytes: PositiveInt = 100_000_000
+    vault_quota_bytes: PositiveInt = 5_000_000_000
     # postgresql+psycopg://user:password@host:port/database; the default matches .env.example.
     database_url: str = "postgresql+psycopg://twin:twin@127.0.0.1:5432/twin"
     # Signs access tokens (HS256); at least 32 characters. The app refuses to start without it.

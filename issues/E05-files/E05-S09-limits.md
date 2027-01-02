@@ -1,7 +1,7 @@
 # E05-S09 Upload size and vault quota
 
 - **Epic:** E05 Files
-- **Status:** Ready
+- **Status:** Done
 - **Depends on:** E05-S01
 - **Decisions:** D-036, D-035, D-068
 - **Flows:** FLOWS.md 5.1, 5.6
@@ -21,7 +21,7 @@ Storage use is bounded per file and per vault.
 Apply the [shared contract](EPIC.md#shared-contract).
 
 Add positive integer settings `TWIN_MAX_FILE_BYTES` and `TWIN_VAULT_QUOTA_BYTES`
-with proposed defaults 100000000 and 5000000000. Reject invalid settings at
+with defaults 100000000 and 5000000000. Reject invalid settings at
 startup. Lowering limits preserves existing data and reads.
 
 `GET /api/vault/usage` has no body. Return 200 with

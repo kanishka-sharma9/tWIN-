@@ -10,6 +10,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    LargeBinary,
     MetaData,
     Text,
     UniqueConstraint,
@@ -117,7 +118,15 @@ class RefreshTokenRow(Base):
 
 class FileRow(Base):
     __tablename__ = "files"
+    blob_id: Mapped[uuid.UUID | None]
     __table_args__ = (
+        UniqueConstraint("vault_id", "blob_id", name="uq_files_blob"),
+        ForeignKeyConstraint(
+            ["vault_id", "blob_id"],
+            ["blobs.vault_id", "blobs.id"],
+            name="fk_files_blob",
+            ondelete="RESTRICT",
+        ),
         CheckConstraint(
             "size_bytes IS NULL OR size_bytes >= 0", name="size_nonnegative"
         ),
@@ -150,3 +159,30 @@ class FileRow(Base):
         DateTime(timezone=True), server_default=func.now()
     )
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class BlobRow(Base):
+    __tablename__ = "blobs"
+    __table_args__ = (CheckConstraint("size_bytes >= 0", name="size_nonnegative"),)
+    vault_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("vaults.id"), primary_key=True
+    )
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    size_bytes: Mapped[int] = mapped_column(BigInteger)
+
+
+class ChunkRow(Base):
+    __tablename__ = "blob_chunks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["vault_id", "blob_id"], ["blobs.vault_id", "blobs.id"], ondelete="CASCADE"
+        ),
+        CheckConstraint("ordinal >= 0", name="ordinal_nonnegative"),
+        CheckConstraint(
+            "octet_length(payload) BETWEEN 1 AND 1048576", name="chunk_size"
+        ),
+    )
+    vault_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    blob_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    ordinal: Mapped[int] = mapped_column(primary_key=True)
+    payload: Mapped[bytes] = mapped_column(LargeBinary)

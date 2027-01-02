@@ -1,7 +1,7 @@
 # E05-S01 Blob store port and PostgreSQL adapter
 
 - **Epic:** E05 Files
-- **Status:** Ready
+- **Status:** Done
 - **Depends on:** E01-S03, E04-S04
 - **Decisions:** D-001, D-028, D-024, D-068
 - **Flows:** FLOWS.md 5.1

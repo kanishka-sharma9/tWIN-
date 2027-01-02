@@ -6,6 +6,8 @@ from twin.domain.files import FileConflict, FileIdentity, Pair
 
 
 class FileRepository(Protocol):
+    def used_bytes(self, vault_id: UUID) -> int: ...
+
     def find_conflicts(
         self, vault_id: UUID, pairs: Collection[Pair]
     ) -> dict[Pair, FileConflict]:

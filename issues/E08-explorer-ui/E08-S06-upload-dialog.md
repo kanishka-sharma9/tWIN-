@@ -1,10 +1,14 @@
 # E08-S06 Upload dialog with alter table and pattern helper
 
 - **Epic:** E08 Explorer UI
-- **Status:** Draft
+- **Status:** In progress
 - **Depends on:** E03-S03, E08-S01
 - **Decisions:** D-004, D-012
 - **Flows:** FLOWS.md 5.1, 5.2
+
+## Progress
+
+Single-file upload checks the pair while typing and preserves inputs on refusal. Multi-file support follows in E05-S03.
 
 ## Goal
 
