@@ -7,6 +7,7 @@ from sqlalchemy import create_engine, delete, select
 from sqlalchemy.orm import Session
 
 from twin.adapters.persistence.models import (
+    BlobRow,
     FileRow,
     FolderRow,
     RefreshTokenRow,
@@ -36,6 +37,7 @@ def account(client: TestClient, settings: Settings) -> Generator[Account]:
     finally:
         with Session(engine) as session, session.begin():
             session.execute(delete(FileRow).where(FileRow.vault_id == vault))
+            session.execute(delete(BlobRow).where(BlobRow.vault_id == vault))
             session.execute(delete(FolderRow).where(FolderRow.vault_id == vault))
             session.execute(delete(VaultRow).where(VaultRow.id == vault))
             session.execute(
