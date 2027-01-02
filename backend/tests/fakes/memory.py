@@ -1,11 +1,12 @@
-from collections.abc import Collection
+from collections.abc import Collection, Iterable, Iterator
 from dataclasses import replace
 from datetime import datetime
 from functools import cmp_to_key
 from types import TracebackType
 from typing import Any, Self
-from uuid import UUID
+from uuid import UUID, uuid4
 
+from twin.application.ports.blob_store import BlobNotFound
 from twin.application.ports.folder_read_repository import (
     CursorPosition,
     Direction,
@@ -31,6 +32,7 @@ class MemoryStore:
     """What survives between transactions."""
 
     def __init__(self) -> None:
+        self.blobs: dict[tuple[UUID, UUID], bytes] = {}
         self.files: list[FileIdentity] = []
         self.users: list[User] = []
         self.vaults: list[Vault] = []
@@ -177,6 +179,13 @@ class MemoryFolderStorage:
 
 
 class MemoryFileRepository:
+    def used_bytes(self, vault_id: UUID) -> int:
+        return sum(
+            f.content.size_bytes
+            for f in [*self._store.files, *self._pending.files]
+            if f.vault_id == vault_id and f.content
+        )
+
     def __init__(self, store: MemoryStore, pending: MemoryStore) -> None:
         self._store, self._pending = store, pending
 
@@ -295,7 +304,7 @@ class MemoryFolderReadRepository:
                 and folder.parent_id == folder_id
                 and folder.deleted_at is None
             ):
-                value = {
+                value: str | datetime | int | None = {
                     "name": folder.name.key,
                     "alter": None,
                     "type": "Folder",
@@ -318,11 +327,13 @@ class MemoryFolderReadRepository:
                 )
         for file in self._files():
             if file.vault_id == vault_id and file.folder_id == folder_id:
+                mime = file.content.content_type if file.content else None
+                size = file.content.size_bytes if file.content else None
                 value = {
                     "name": file.name.key,
                     "alter": file.alter.key,
-                    "type": None,
-                    "size": None,
+                    "type": mime,
+                    "size": size,
                     "modified": file.created_at,
                 }[sort]
                 result.append(
@@ -332,8 +343,8 @@ class MemoryFolderReadRepository:
                         file.name.value,
                         file.name.key,
                         file.alter.value,
-                        None,
-                        None,
+                        mime,
+                        size,
                         file.created_at,
                         value,
                         int(value is None),
@@ -389,12 +400,18 @@ class MemoryUnitOfWork:
     def __init__(self, store: MemoryStore) -> None:
         self._store = store
         self._pending = MemoryStore()
+        self._blobs = dict(store.blobs)
         self.folders = FolderRepository(MemoryFolderStorage(store, self._pending))
         self.files = MemoryFileRepository(store, self._pending)
         self.folder_reads = MemoryFolderReadRepository(store, self._pending)
         self.users = MemoryUserRepository(store, self._pending)
         self.vaults = MemoryVaultRepository(store, self._pending)
         self.refresh_tokens = MemoryRefreshTokenRepository(dict(store.refresh_tokens))
+
+    def blobs(self, vault_id: UUID) -> MemoryBlobStore:
+        return MemoryBlobStore(
+            self._blobs, vault_id, [*self._store.files, *self._pending.files]
+        )
 
     def __enter__(self) -> Self:
         return self
@@ -408,6 +425,7 @@ class MemoryUnitOfWork:
         self._clear()
 
     def commit(self) -> None:
+        self._store.blobs = dict(self._blobs)
         self._store.files.extend(self._pending.files)
         self._store.users.extend(self._pending.users)
         self._store.vaults.extend(self._pending.vaults)
@@ -423,8 +441,44 @@ class MemoryUnitOfWork:
         self._clear()
 
     def _clear(self) -> None:
+        self._blobs = dict(self._store.blobs)
         self._pending.files.clear()
         self._pending.users.clear()
         self._pending.vaults.clear()
         self._pending.folders.clear()
         self._pending.password_hashes.clear()
+
+
+class MemoryBlobStore:
+    def __init__(
+        self,
+        data: dict[tuple[UUID, UUID], bytes],
+        vault: UUID,
+        files: list[FileIdentity],
+    ):
+        self.data, self.vault, self.files = data, vault, files
+
+    def store(self, chunks: Iterable[bytes]) -> tuple[UUID, int]:
+        key = uuid4()
+        data = b"".join(chunks)
+        self.data[self.vault, key] = data
+        return key, len(data)
+
+    def open(self, blob_id: UUID) -> Iterator[bytes]:
+        if self.size(blob_id):
+            yield self.data[self.vault, blob_id]
+
+    def size(self, blob_id: UUID) -> int:
+        try:
+            return len(self.data[self.vault, blob_id])
+        except KeyError as exc:
+            raise BlobNotFound from exc
+
+    def delete(self, blob_id: UUID) -> None:
+        self.size(blob_id)
+        if any(
+            f.content and f.content.blob_id == blob_id and f.vault_id == self.vault
+            for f in self.files
+        ):
+            raise ValueError("Referenced blob")
+        del self.data[self.vault, blob_id]

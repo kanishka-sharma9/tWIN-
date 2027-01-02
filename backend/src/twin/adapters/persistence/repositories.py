@@ -9,6 +9,7 @@ from sqlalchemy import func, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
+from twin.adapters.persistence.blobs import SqlBlobStore
 from twin.adapters.persistence.folder_reads import SqlFolderReadRepository
 from twin.adapters.persistence.models import (
     FileRow,
@@ -306,6 +307,16 @@ class SqlFolderStorage:
 
 
 class SqlFileRepository:
+    def used_bytes(self, vault_id: UUID) -> int:
+        return int(
+            self._session.scalar(
+                select(func.sum(FileRow.size_bytes)).where(
+                    FileRow.vault_id == vault_id, FileRow.blob_id.is_not(None)
+                )
+            )
+            or 0
+        )
+
     def __init__(self, session: Session) -> None:
         self._session = session
 
@@ -364,6 +375,9 @@ class SqlFileRepository:
             raise PairTaken(conflict)
 
         row = FileRow(
+            blob_id=file.content.blob_id if file.content else None,
+            size_bytes=file.content.size_bytes if file.content else None,
+            content_type=file.content.content_type if file.content else None,
             id=file.id,
             vault_id=file.vault_id,
             folder_id=file.folder_id,
@@ -389,6 +403,9 @@ class SqlFileRepository:
 
 class SqlUnitOfWork:
     """One database transaction; closing it without `commit()` rolls back."""
+
+    def blobs(self, vault_id: UUID) -> SqlBlobStore:
+        return SqlBlobStore(self._session, vault_id)
 
     def __init__(self, session_factory: sessionmaker[Session]) -> None:
         self._session = session_factory()
