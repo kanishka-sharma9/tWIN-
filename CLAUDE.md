@@ -94,3 +94,7 @@ Backend tests that touch the database need the `db` container running (`docker c
 - `backend/src/` layout: the importable package, the distribution and the console script are all `twin` (D-050).
 - Layers (`domain`, `application`, `adapters`, `bootstrap`) and their import rules are described in D-024 and enforced by `tests/architecture/test_layers.py`. Only `bootstrap.py` wires adapters. Configuration comes from `TWIN_`-prefixed environment variables or the root `.env` (see `.env.example`). Tests use the `<database>_test` database on the same server (created and migrated by a session fixture in `tests/conftest.py`); they never touch the development database, so the `db` container must be running for `uv run pytest`.
 - The console script is wired in `pyproject.toml` under `[project.scripts]` as `twin:main`, so `main()` must stay importable from the package root if the implementation moves into submodules.
+
+## Factory checks
+
+Follow [AGENTS.md](AGENTS.md) and [the delivery checks](docs/delivery.md) for graph story IDs, tracked completion and Conventional Commit PR titles. Commit story updates before recording proof. Both the Factory audit and GitHub check the tracked statuses.

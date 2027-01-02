@@ -43,6 +43,6 @@ None.
 
 ## Notes
 
-- Criterion 3 is covered by `backend/tests/test_check_env.py` (all good, Node too old, Docker missing).
-- Criterion 1 is not met on this machine yet: `scripts/check-env.sh` correctly fails because WSL still has Node 18. Docker Compose is fine.
+- Criterion 3 is covered by `backend/tests/unit/test_check_env.py` (all good, Node too old, Docker missing).
+- At the initial check for criterion 1, `scripts/check-env.sh` failed because WSL had Node 18.
 - Criterion 2 (a clean-WSL walkthrough) is manual and cannot be automated; the story is marked Done on the owner's instruction, and the walkthrough has not been run on a fresh WSL user.

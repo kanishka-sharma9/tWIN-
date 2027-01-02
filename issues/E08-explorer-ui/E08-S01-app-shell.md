@@ -1,10 +1,14 @@
 # E08-S01 App shell and navigation
 
 - **Epic:** E08 Explorer UI
-- **Status:** Draft
+- **Status:** In progress
 - **Depends on:** E04-S04, E02-S06, E01-S05
 - **Decisions:** D-011, D-013, D-017, D-043, D-047
 - **Flows:** FLOWS.md 3.1
+
+## Progress
+
+PR #34 added the shell, breadcrumbs, folder links and tree. Pane resizing and dedicated navigation controls remain.
 
 ## Goal
 

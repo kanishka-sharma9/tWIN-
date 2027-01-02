@@ -1,6 +1,6 @@
 # E04 Folders
 
-- **Status:** Ready
+- **Status:** Done
 - **Depends on:** E02, E03
 
 ## Outcome
@@ -13,10 +13,10 @@ See the [implementation plan](plan.md) for delivery order and integration proof.
 
 | ID | Story | Depends on | Status |
 |---|---|---|---|
-| [E04-S01](E04-S01-folder-model.md) | Folder model and rules | E02-S01, E03-S01 | Ready |
-| [E04-S02](E04-S02-create-rename-folder.md) | Create and rename folders | E04-S01, E03-S03, E02-S03 | Ready |
-| [E04-S03](E04-S03-move-folder.md) | Move folders | E04-S01, E03-S03, E04-S02 | Ready |
-| [E04-S04](E04-S04-folder-listing-api.md) | Folder tree and listing API | E04-S02, E03-S02 | Ready |
+| [E04-S01](E04-S01-folder-model.md) | Folder model and rules | E02-S01, E03-S01 | Done |
+| [E04-S02](E04-S02-create-rename-folder.md) | Create and rename folders | E04-S01, E03-S03, E02-S03 | Done |
+| [E04-S03](E04-S03-move-folder.md) | Move folders | E04-S01, E03-S03, E04-S02 | Done |
+| [E04-S04](E04-S04-folder-listing-api.md) | Folder tree and listing API | E04-S02, E03-S02 | Done |
 
 ## Shared API contract
 

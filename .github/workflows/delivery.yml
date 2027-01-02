@@ -1,0 +1,35 @@
+name: Delivery
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Conventional PR title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate the title as data
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: python3 scripts/delivery.py title -- "$PR_TITLE"
+
+  stories:
+    name: Implemented stories are Done
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/delivery.py check --event "$GITHUB_EVENT_PATH"
+      - run: python3 -m unittest discover -s scripts -p 'test_delivery.py'

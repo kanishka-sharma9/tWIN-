@@ -1,7 +1,7 @@
 # E04-S02 Create and rename folders
 
 - **Epic:** E04 Folders
-- **Status:** Ready
+- **Status:** Done
 - **Depends on:** E04-S01, E03-S03, E02-S03
 - **Decisions:** D-007, D-009, D-032, D-037, D-067
 - **Flows:** FLOWS.md 6.1

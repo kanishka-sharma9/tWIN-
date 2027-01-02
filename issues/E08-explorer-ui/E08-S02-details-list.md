@@ -1,10 +1,14 @@
 # E08-S02 Details list with Name and Alter columns
 
 - **Epic:** E08 Explorer UI
-- **Status:** Draft
+- **Status:** In progress
 - **Depends on:** E08-S01
 - **Decisions:** D-003, D-011
 - **Flows:** FLOWS.md 3.1, 3.2
+
+## Progress
+
+PR #34 added sortable, paged details. Virtualized rows, resizable columns and file download remain.
 
 ## Goal
 

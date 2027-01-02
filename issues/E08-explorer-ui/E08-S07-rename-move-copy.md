@@ -1,10 +1,14 @@
 # E08-S07 Rename, move and copy interactions
 
 - **Epic:** E08 Explorer UI
-- **Status:** Draft
+- **Status:** In progress
 - **Depends on:** E04-S02, E04-S03, E08-S01
 - **Decisions:** D-004, D-039
 - **Flows:** FLOWS.md 5.4, 5.5, 5.6, 6
+
+## Progress
+
+PR #34 added folder rename and move. File editing and copy remain.
 
 ## Goal
 

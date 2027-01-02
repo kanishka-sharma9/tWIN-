@@ -1,7 +1,7 @@
 # E04-S03 Move folders
 
 - **Epic:** E04 Folders
-- **Status:** Ready
+- **Status:** Done
 - **Depends on:** E04-S01, E03-S03, E04-S02
 - **Decisions:** D-002, D-007, D-009, D-032, D-037, D-039
 - **Flows:** FLOWS.md 6.2, 9

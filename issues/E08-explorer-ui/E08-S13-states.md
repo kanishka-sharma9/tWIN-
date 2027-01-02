@@ -1,10 +1,14 @@
 # E08-S13 Empty, loading and error states
 
 - **Epic:** E08 Explorer UI
-- **Status:** Draft
+- **Status:** In progress
 - **Depends on:** E08-S01
 - **Decisions:** D-037
 - **Flows:** None
+
+## Progress
+
+PR #34 added folder loading, empty and error states. First-run guidance, search and storage states remain.
 
 ## Goal
 
