@@ -54,7 +54,7 @@ Follow the [working app roadmap](ROADMAP.md). E08 describes shared interactions 
 | [E02](E02-accounts/EPIC.md) | Accounts and login | A person can create an account with email + password or Google, gets a private vault, and stays logged in. | 8 | Done |
 | [E03](E03-naming-core/EPIC.md) | Naming core | The dual-name rule is enforced in one place and cannot be bypassed, even by simultaneous requests. | 3 | Done |
 | [E04](E04-folders/EPIC.md) | Folders | Users can build and rearrange a folder tree like Explorer's. | 4 | Done |
-| [E05](E05-files/EPIC.md) | Files | Files can be brought in, taken out, renamed, moved and copied without ever breaking the pair rule. | 9 | Ready |
+| [E05](E05-files/EPIC.md) | Files | Files can be brought in, taken out, renamed, moved and copied without ever breaking the pair rule. | 9 | In progress |
 | [E06](E06-recycle-bin/EPIC.md) | Recycle bin | Deleting is safe: items go to a bin, free their pair, and can come back. | 4 | Draft |
 | [E07](E07-search-and-jump/EPIC.md) | Search and jump | Any file can be found by either name, or opened directly by its pair. | 2 | Draft |
 | [E08](E08-explorer-ui/EPIC.md) | Explorer UI | The app looks and behaves like a desktop file explorer, with Alter as a first-class column. | 13 | In progress |
@@ -111,15 +111,15 @@ Follow the [working app roadmap](ROADMAP.md). E08 describes shared interactions 
 
 | ID | Story | Depends on | Status |
 |---|---|---|---|
-| [E05-S01](E05-files/E05-S01-blob-store.md) | Blob store port and PostgreSQL adapter | E01-S03, E04-S04 | Ready |
-| [E05-S02](E05-files/E05-S02-upload-file.md) | Upload one file with its alter | E03-S02, E04-S04, E05-S09 | Ready |
+| [E05-S01](E05-files/E05-S01-blob-store.md) | Blob store port and PostgreSQL adapter | E01-S03, E04-S04 | Done |
+| [E05-S02](E05-files/E05-S02-upload-file.md) | Upload one file with its alter | E03-S02, E04-S04, E05-S09 | Done |
 | [E05-S03](E05-files/E05-S03-bulk-upload.md) | Upload several files | E05-S02, E03-S03 | Ready |
 | [E05-S04](E05-files/E05-S04-download-file.md) | Download one file | E05-S02 | Ready |
 | [E05-S05](E05-files/E05-S05-rename-file.md) | Rename a name or an alter | E03-S02, E05-S02 | Ready |
 | [E05-S06](E05-files/E05-S06-move-files.md) | Move files | E05-S02, E04-S01 | Ready |
 | [E05-S07](E05-files/E05-S07-copy-files.md) | Copy files | E05-S02, E05-S04, E05-S09 | Ready |
 | [E05-S08](E05-files/E05-S08-bulk-download.md) | Download several items as a zip | E05-S04 | Ready |
-| [E05-S09](E05-files/E05-S09-limits.md) | Upload size and vault quota | E05-S01 | Ready |
+| [E05-S09](E05-files/E05-S09-limits.md) | Upload size and vault quota | E05-S01 | Done |
 
 ### E06 Recycle bin
 
@@ -145,8 +145,8 @@ Follow the [working app roadmap](ROADMAP.md). E08 describes shared interactions 
 | [E08-S02](E08-explorer-ui/E08-S02-details-list.md) | Details list with Name and Alter columns | E08-S01 | In progress |
 | [E08-S03](E08-explorer-ui/E08-S03-thumbnail-generation.md) | Thumbnail generation on first view | E05-S01, E05-S02 | Draft |
 | [E08-S04](E08-explorer-ui/E08-S04-grid-view.md) | Thumbnail grid view | E08-S02, E08-S03 | In progress |
-| [E08-S05](E08-explorer-ui/E08-S05-context-menu.md) | Right-click menu and toolbar actions | E08-S02 | Draft |
-| [E08-S06](E08-explorer-ui/E08-S06-upload-dialog.md) | Upload dialog with alter table and pattern helper | E03-S03, E08-S01 | Draft |
+| [E08-S05](E08-explorer-ui/E08-S05-context-menu.md) | Right-click menu and toolbar actions | E08-S02 | In progress |
+| [E08-S06](E08-explorer-ui/E08-S06-upload-dialog.md) | Upload dialog with alter table and pattern helper | E03-S03, E08-S01 | In progress |
 | [E08-S07](E08-explorer-ui/E08-S07-rename-move-copy.md) | Rename, move and copy interactions | E04-S02, E04-S03, E08-S01 | In progress |
 | [E08-S08](E08-explorer-ui/E08-S08-selection-bulk.md) | Selection and bulk actions | E08-S02 | Draft |
 | [E08-S09](E08-explorer-ui/E08-S09-keyboard-shortcuts.md) | Keyboard shortcuts | E08-S07, E08-S08 | Draft |

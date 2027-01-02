@@ -8,7 +8,7 @@
 
 ## Progress
 
-PR #34 added folder loading, empty and error states. First-run guidance, search and storage states remain.
+PR #34 added folder loading, empty and error states. E05 adds first-run guidance and storage states. Search remains.
 
 ## Goal
 

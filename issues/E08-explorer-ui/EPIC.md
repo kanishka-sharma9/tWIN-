@@ -21,8 +21,8 @@ Dependencies below identify when work can start. Add each specific action when i
 | [E08-S02](E08-S02-details-list.md) | Details list with Name and Alter columns | E08-S01 | In progress |
 | [E08-S03](E08-S03-thumbnail-generation.md) | Thumbnail generation on first view | E05-S01, E05-S02 | Draft |
 | [E08-S04](E08-S04-grid-view.md) | Thumbnail grid view | E08-S02, E08-S03 | In progress |
-| [E08-S05](E08-S05-context-menu.md) | Right-click menu and toolbar actions | E08-S02 | Draft |
-| [E08-S06](E08-S06-upload-dialog.md) | Upload dialog with alter table and pattern helper | E03-S03, E08-S01 | Draft |
+| [E08-S05](E08-S05-context-menu.md) | Right-click menu and toolbar actions | E08-S02 | In progress |
+| [E08-S06](E08-S06-upload-dialog.md) | Upload dialog with alter table and pattern helper | E03-S03, E08-S01 | In progress |
 | [E08-S07](E08-S07-rename-move-copy.md) | Rename, move and copy interactions | E04-S02, E04-S03, E08-S01 | In progress |
 | [E08-S08](E08-S08-selection-bulk.md) | Selection and bulk actions | E08-S02 | Draft |
 | [E08-S09](E08-S09-keyboard-shortcuts.md) | Keyboard shortcuts | E08-S07, E08-S08 | Draft |

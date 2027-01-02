@@ -1,10 +1,14 @@
 # E08-S05 Right-click menu and toolbar actions
 
 - **Epic:** E08 Explorer UI
-- **Status:** Draft
+- **Status:** In progress
 - **Depends on:** E08-S02
 - **Decisions:** D-011, D-017, D-043
 - **Flows:** None
+
+## Progress
+
+Single-file upload is available from the toolbar, context menu and long press. Other actions follow their feature milestones.
 
 ## Goal
 
