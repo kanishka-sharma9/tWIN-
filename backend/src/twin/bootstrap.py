@@ -24,6 +24,7 @@ from twin.application.reset_password import ResetPassword
 from twin.application.sessions import Sessions
 from twin.application.sign_in_with_google import SignInWithGoogle
 from twin.application.sign_up import SignUp
+from twin.application.uploads import Uploads
 from twin.settings import Settings
 
 
@@ -49,6 +50,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "Set TWIN_JWT_SECRET (at least 32 characters) to start the API."
         )
     clock = SystemClock()
+    app.state.uploads = Uploads(
+        clock, settings.max_file_bytes, settings.vault_quota_bytes
+    )
     app.state.folder_writes = FolderWrites(clock)
     app.state.folder_reads = FolderReads(
         FolderCursorCodec(settings.jwt_secret.get_secret_value())

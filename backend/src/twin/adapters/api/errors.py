@@ -14,9 +14,10 @@ from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from twin.application.folder_listing import InvalidFolderCursor
+from twin.application.uploads import FileTooLarge, QuotaExceeded
 from twin.domain.email import InvalidEmail
 from twin.domain.errors import DomainError
-from twin.domain.files import FolderNotFound
+from twin.domain.files import FolderNotFound, PairTaken
 from twin.domain.folders import FolderCycle, FolderNameTaken, RootFolderProtected
 from twin.domain.identity import AccountExists, IdentityRejected, ProviderDisabled
 from twin.domain.password import NoPassword, WeakPassword, WrongPassword
@@ -48,6 +49,9 @@ class ErrorResponse(BaseModel):
 STATUS_BY_ERROR: dict[type[DomainError], int] = {
     InvalidEmail: 422,
     FolderNotFound: 404,
+    PairTaken: 409,
+    FileTooLarge: 413,
+    QuotaExceeded: 409,
     InvalidFolderCursor: 422,
     FolderCycle: 409,
     FolderNameTaken: 409,
@@ -91,6 +95,7 @@ def error_response(
     details: dict[str, object] | None = None,
     headers: dict[str, str] | None = None,
 ) -> JSONResponse:
+    headers = {"Cache-Control": "no-store", **(headers or {})}
     body = ErrorResponse(
         error=ErrorBody(code=code, message=message, details=details or {})
     )
