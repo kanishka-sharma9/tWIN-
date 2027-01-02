@@ -1,7 +1,7 @@
 # E03-S02 Pair uniqueness invariant
 
 - **Epic:** E03 Naming core
-- **Status:** Ready
+- **Status:** Done
 - **Depends on:** E03-S01, E02-S01
 - **Decisions:** D-002, D-008, D-027, D-066
 - **Flows:** FLOWS.md 4.1, 4.2

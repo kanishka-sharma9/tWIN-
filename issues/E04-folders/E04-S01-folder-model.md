@@ -1,7 +1,7 @@
 # E04-S01 Folder model and rules
 
 - **Epic:** E04 Folders
-- **Status:** Ready
+- **Status:** Done
 - **Depends on:** E02-S01, E03-S01
 - **Decisions:** D-007, D-009, D-024, D-026, D-032, D-035
 - **Flows:** FLOWS.md 6.1, 6.2

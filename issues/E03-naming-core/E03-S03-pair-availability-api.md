@@ -1,7 +1,7 @@
 # E03-S03 Pair availability check
 
 - **Epic:** E03 Naming core
-- **Status:** Ready
+- **Status:** Done
 - **Depends on:** E03-S02
 - **Decisions:** D-002, D-005, D-006, D-027, D-037, D-066
 - **Flows:** FLOWS.md 4.1, 5.2

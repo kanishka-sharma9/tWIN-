@@ -1,10 +1,10 @@
 # tWIN!!
 
-A web-first, fully responsive file explorer in which every file has a **Name** and an **Alter** (a second, user-typed name). The (name, alter) pair must be unique across a user's vault, ignoring case; the folder plays no part. Each account has one private vault.
+A web-first, fully responsive file explorer in which every file has a **Name** and an **Alter** (a second, user-typed name). The (name, alter) pair must be unique across a user's vault using case-sensitive NFC keys; the folder plays no part. Each account has one private vault.
 
 ## Status
 
-Planning is done and implementation has just started. Epic E01 (Foundation) is under way: the repository layout and the developer environment are in place, and the backend and frontend skeletons come next. There is no runnable app yet.
+E01 through E04 are complete. The [Explorer](docs/explorer/README.md) supports folder creation, navigation, rename, move, sorting and Name–Alter checks. File transfers are planned in E05. See the [story index](issues/README.md) and [delivery checks](docs/delivery.md).
 
 ## Planned stack
 

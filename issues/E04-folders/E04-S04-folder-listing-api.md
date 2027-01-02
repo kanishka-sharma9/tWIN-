@@ -1,7 +1,7 @@
 # E04-S04 Folder tree and listing API
 
 - **Epic:** E04 Folders
-- **Status:** Ready
+- **Status:** Done
 - **Depends on:** E04-S02, E03-S02
 - **Decisions:** D-003, D-009, D-011, D-028, D-034, D-037, D-067
 - **Flows:** FLOWS.md 3.1, 3.2, 10

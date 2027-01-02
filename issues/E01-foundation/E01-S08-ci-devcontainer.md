@@ -21,8 +21,8 @@ Every push and pull request runs the checks, and a dev container gives anyone th
 ## Acceptance criteria
 
 - Every Python check passes locally on the scaffold.
-- The workflow passes on GitHub. Not checked yet: the repository has no commits and no remote.
-- The dev container builds and `uv run pytest` passes inside it. Not checked yet: Docker Desktop's WSL integration is off (D-020).
+- The workflow passes on GitHub. Both jobs passed on PR #34.
+- The dev container builds and `uv run pytest` passes inside it. See the container run in E01-S07.
 
 ## Follow-ups
 

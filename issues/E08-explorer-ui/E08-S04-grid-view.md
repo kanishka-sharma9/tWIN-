@@ -1,10 +1,14 @@
 # E08-S04 Thumbnail grid view
 
 - **Epic:** E08 Explorer UI
-- **Status:** Draft
+- **Status:** In progress
 - **Depends on:** E08-S02, E08-S03
 - **Decisions:** D-011
 - **Flows:** FLOWS.md 3.2, 10
+
+## Progress
+
+PR #34 added an icon grid. Thumbnails, saved view preference and selection remain.
 
 ## Goal
 
