@@ -353,7 +353,9 @@ class SqlFileRepository:
         while ids:
             rows = self._session.scalars(
                 select(FolderRow).where(
-                    FolderRow.vault_id == vault_id, FolderRow.id.in_(ids)
+                    FolderRow.vault_id == vault_id,
+                    FolderRow.id.in_(ids),
+                    FolderRow.deleted_at.is_(None),
                 )
             )
             parents: set[UUID] = set()

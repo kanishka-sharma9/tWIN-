@@ -409,9 +409,7 @@ class MemoryUnitOfWork:
         self.refresh_tokens = MemoryRefreshTokenRepository(dict(store.refresh_tokens))
 
     def blobs(self, vault_id: UUID) -> MemoryBlobStore:
-        return MemoryBlobStore(
-            self._blobs, vault_id, [*self._store.files, *self._pending.files]
-        )
+        return MemoryBlobStore(self._blobs, vault_id, self._store, self._pending)
 
     def __enter__(self) -> Self:
         return self
@@ -454,9 +452,11 @@ class MemoryBlobStore:
         self,
         data: dict[tuple[UUID, UUID], bytes],
         vault: UUID,
-        files: list[FileIdentity],
+        store: MemoryStore,
+        pending: MemoryStore,
     ):
-        self.data, self.vault, self.files = data, vault, files
+        self.data, self.vault = data, vault
+        self._store, self._pending = store, pending
 
     def store(self, chunks: Iterable[bytes]) -> tuple[UUID, int]:
         key = uuid4()
@@ -478,7 +478,7 @@ class MemoryBlobStore:
         self.size(blob_id)
         if any(
             f.content and f.content.blob_id == blob_id and f.vault_id == self.vault
-            for f in self.files
+            for f in [*self._store.files, *self._pending.files]
         ):
             raise ValueError("Referenced blob")
         del self.data[self.vault, blob_id]

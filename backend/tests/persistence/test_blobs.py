@@ -126,3 +126,43 @@ def test_metadata_queries(db_session: Session) -> None:
     assert "files" in sql
     assert "blobs" not in sql
     assert "blob_chunks" not in sql
+
+
+def test_retained_handle_restricts_deletion(db_session: Session) -> None:
+    from sqlalchemy.exc import IntegrityError
+
+    from twin.domain.names import FolderName
+    from twin.domain.vault import Folder
+
+    file = seed(db_session)
+    memory = MemoryStore()
+    memory.folders.append(
+        Folder(
+            file.folder_id,
+            file.vault_id,
+            None,
+            FolderName("Home"),
+            file.created_at,
+            file.created_at,
+        )
+    )
+    with MemoryUnitOfWork(memory) as uow:
+        blobs = uow.blobs(file.vault_id)
+        key, size = blobs.store([b"x"])
+        uow.files.add(replace(file, content=Content(key, size, "text/plain")))
+        with pytest.raises(ValueError, match="Referenced"):
+            blobs.delete(key)
+        uow.commit()
+    assert memory.blobs[file.vault_id, key] == b"x"
+
+    sql = SqlBlobStore(db_session, file.vault_id)
+    key, size = sql.store([b"x"])
+    SqlFileRepository(db_session).add(
+        replace(file, content=Content(key, size, "text/plain"))
+    )
+    with (
+        pytest.raises(IntegrityError, match="fk_files_blob"),
+        db_session.begin_nested(),
+    ):
+        sql.delete(key)
+    assert sql.size(key) == 1

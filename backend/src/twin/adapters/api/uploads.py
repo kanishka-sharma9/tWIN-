@@ -1,6 +1,8 @@
 """Parse only after authentication, stopping at the actual byte limit."""
 
+import asyncio
 import re
+from collections.abc import AsyncIterator
 from tempfile import TemporaryFile
 from typing import Annotated, BinaryIO
 from uuid import UUID
@@ -61,6 +63,28 @@ def reject_query(request: Request) -> None:
         raise invalid(field, "unexpected_field")
 
 
+IDLE_SECONDS = 30
+TRANSFER_SECONDS = 3600
+
+
+async def body_stream(request: Request, uow: UnitOfWork) -> AsyncIterator[bytes]:
+    # The only DB work so far is get_current_vault. Release that connection
+    # while waiting on the network. Later queries start a new transaction.
+    await run_in_threadpool(uow.commit)
+    stream = request.stream()
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + TRANSFER_SECONDS
+    while True:
+        try:
+            async with asyncio.timeout_at(min(deadline, loop.time() + IDLE_SECONDS)):
+                piece = await anext(stream)
+        except StopAsyncIteration:
+            return
+        except TimeoutError as error:
+            raise invalid("body", "transfer_timeout") from error
+        yield piece
+
+
 @router.get("/vault/usage")
 async def usage(
     request: Request,
@@ -70,7 +94,7 @@ async def usage(
     uploads: Policy,
 ) -> Usage:
     reject_query(request)
-    async for piece in request.stream():
+    async for piece in body_stream(request, uow):
         if piece:
             raise invalid("body", "unexpected_body")
     response.headers["Cache-Control"] = "no-store"
@@ -203,7 +227,7 @@ async def upload(
         )
         received = 0
         try:
-            async for piece in request.stream():
+            async for piece in body_stream(request, uow):
                 for start in range(0, len(piece), 65536):
                     fragment = piece[start : start + 65536]
                     received += len(fragment)

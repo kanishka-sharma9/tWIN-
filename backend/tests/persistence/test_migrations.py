@@ -1,10 +1,15 @@
+from typing import Any
 from uuid import uuid4
 
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import Session
+
+from twin.adapters.persistence.folder_reads import SqlFolderReadRepository
+from twin.adapters.persistence.repositories import SqlFileRepository
+from twin.domain.names import Alter, FileName
 
 
 def _version(url: str) -> str | None:
@@ -194,6 +199,25 @@ def test_folder_upgrade_is_atomic_and_preserves_paths(
                 ),
                 ids,
             ).one() == (True, None, None)
+        with Session(engine) as session:
+            statements: list[str] = []
+
+            @event.listens_for(session.connection(), "before_cursor_execute")
+            def trace(conn: Any, cursor: Any, statement: str, *args: Any) -> None:
+                statements.append(statement)
+
+            pair = FileName("a"), Alter("b")
+            matches = SqlFileRepository(session).find_conflicts(ids["vault"], [pair])
+            assert matches[pair].file_id == ids["file"]
+            rows = SqlFolderReadRepository(session).contents(
+                ids["vault"], ids["nested"], "name", "asc", None, 10
+            )
+            assert rows[0].size_bytes is None
+            sql = "\n".join(statements)
+            print(sql)
+            assert "files" in sql
+            assert "blobs" not in sql
+            assert "blob_chunks" not in sql
         command.downgrade(alembic_cfg, "0005_folders")
         command.upgrade(alembic_cfg, "head")
     finally:

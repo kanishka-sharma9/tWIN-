@@ -282,3 +282,37 @@ def test_disconnect_releases_spool(monkeypatch: pytest.MonkeyPatch) -> None:
         )
     assert spool.closed
     assert not store.blobs
+
+
+def test_body_wait_releases_connection(
+    client: TestClient, owner: Account, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import asyncio
+    from collections.abc import AsyncIterator
+
+    from starlette.requests import Request
+
+    from twin.adapters.api import uploads
+
+    app = cast(FastAPI, client.app)
+    pool = app.state.session_factory.kw["bind"].pool
+    baseline = pool.checkedout()
+    pending = []
+
+    async def waiting(self: Request) -> AsyncIterator[bytes]:
+        pending.append(pool.checkedout())
+        await asyncio.sleep(1)
+        yield b""
+
+    monkeypatch.setattr(Request, "stream", waiting)
+    monkeypatch.setattr(uploads, "IDLE_SECONDS", 0.02)
+    for response in (
+        client.get(USAGE, headers=owner[0]),
+        client.post(FILES, headers=owner[0], files={"file": ("file", b"x")}),
+    ):
+        assert response.status_code == 422
+        assert (
+            response.json()["error"]["details"]["fields"][0]["reason"]
+            == "transfer_timeout"
+        )
+    assert pending == [baseline, baseline]
