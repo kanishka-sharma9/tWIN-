@@ -19,13 +19,14 @@ import {
 	RefreshCw,
 	TextSearch,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { api, unwrap } from "@/api/client";
 import { useUser } from "@/auth/context";
 import { Button } from "@/components/ui/Button";
 import { type Action, Editor } from "@/explorer/Editor";
 import { labels, type Place, type Sort, Tree } from "@/explorer/Folders";
+import { Storage, Upload } from "@/explorer/Upload";
 import "@/explorer/explorer.css";
 
 const columns = Object.keys(labels) as Sort[];
@@ -37,6 +38,9 @@ export function Home() {
 	const user = useUser();
 	const client = useQueryClient();
 	const [params, setParams] = useSearchParams();
+	const [destination, setDestination] = useState<Place>();
+	const [menu, setMenu] = useState<Place>();
+	const hold = useRef<number | undefined>(undefined);
 	const [action, setAction] = useState<Action>();
 	const [creating, setCreating] = useState(false);
 	const [notice, setNotice] = useState("");
@@ -67,6 +71,28 @@ export function Home() {
 	const path = listing.data?.pages[0]?.breadcrumbs ?? [];
 	const current = path.at(-1);
 	const items = listing.data?.pages.flatMap((p) => p.items) ?? [];
+	function stopHold() {
+		window.clearTimeout(hold.current);
+	}
+	function uploadMenu(place?: Place) {
+		return {
+			onContextMenu: (event: React.MouseEvent) => {
+				if (!place) return;
+				event.preventDefault();
+				event.stopPropagation();
+				setMenu(place);
+			},
+			onPointerDown: (event: React.PointerEvent) => {
+				if (event.pointerType !== "touch" || !place) return;
+				event.stopPropagation();
+				stopHold();
+				hold.current = window.setTimeout(() => setMenu(place), 550);
+			},
+			onPointerMove: stopHold,
+			onPointerCancel: stopHold,
+			onPointerUp: stopHold,
+		};
+	}
 	async function create() {
 		if (!current || creating) return;
 		setCreating(true);
@@ -136,7 +162,10 @@ export function Home() {
 				</div>
 				<div className="heading">
 					<h1>{current?.name ?? "Vault"}</h1>
-					<div className="flex gap-2">
+					<div className="flex flex-wrap gap-2">
+						<Button disabled={!current} onClick={() => setDestination(current)}>
+							Upload
+						</Button>
 						<Button
 							variant="outline"
 							onClick={() => setAction({ kind: "Check pair" })}
@@ -146,6 +175,7 @@ export function Home() {
 							Check pair
 						</Button>
 						<Button
+							variant="outline"
 							disabled={!current || creating}
 							onClick={() => void create()}
 						>
@@ -154,6 +184,7 @@ export function Home() {
 						</Button>
 					</div>
 				</div>
+				<Storage owner={user.id} />
 				<div className="tools">
 					<span role="status">
 						{notice ||
@@ -212,10 +243,13 @@ export function Home() {
 				) : !current ? (
 					<p>Loading your vault…</p>
 				) : items.length === 0 ? (
-					<div className="empty">
+					<div className="empty" {...uploadMenu(current)}>
 						<FolderPlus size={60} />
 						<h2>This folder is empty</h2>
-						<p>Create a folder to start organizing {current.name}.</p>
+						<p>
+							Choose Upload to add a file. Name and Alter identify it together.
+							Use different Alters for files with the same name.
+						</p>
 						<Button
 							variant="outline"
 							onClick={() => void create()}
@@ -226,7 +260,10 @@ export function Home() {
 					</div>
 				) : (
 					<>
-						<div className={grid ? "tiles" : "details"}>
+						<div
+							className={grid ? "tiles" : "details"}
+							{...uploadMenu(current)}
+						>
 							{!grid && (
 								<div className="columns">
 									{columns.map((key) => (
@@ -239,12 +276,18 @@ export function Home() {
 								</div>
 							)}
 							{items.map((item) => (
-								<div className="entry" key={item.kind + item.id}>
+								<div
+									className="entry"
+									key={item.kind + item.id}
+									{...uploadMenu(item.kind === "folder" ? item : current)}
+								>
 									{item.kind === "folder" ? (
 										<button
 											type="button"
 											className="identity"
-											onClick={() => go(item)}
+											onClick={() => {
+												if (!menu) go(item);
+											}}
 										>
 											<Folder fill="currentColor" />
 											<span>{item.name}</span>
@@ -257,7 +300,7 @@ export function Home() {
 									)}
 									<span className="alter">{item.alter ?? "—"}</span>
 									<span>{item.type ?? "—"}</span>
-									<span>
+									<span className={item.kind === "file" ? "file-size" : ""}>
 										{item.size_bytes === null
 											? "—"
 											: `${item.size_bytes.toLocaleString()} B`}
@@ -300,6 +343,47 @@ export function Home() {
 					</>
 				)}
 			</div>
+			{menu && (
+				<dialog
+					aria-label="Folder actions"
+					ref={(node) => {
+						if (node && !node.open) node.showModal();
+					}}
+					onCancel={() => setMenu(undefined)}
+				>
+					<h2>{menu.name}</h2>
+					<div className="mt-5 flex flex-wrap gap-2">
+						<Button
+							onClick={() => {
+								setDestination(menu);
+								setMenu(undefined);
+							}}
+						>
+							Upload here
+						</Button>
+						<Button variant="outline" onClick={() => setMenu(undefined)}>
+							Cancel
+						</Button>
+					</div>
+				</dialog>
+			)}
+			{destination && (
+				<Upload
+					destination={destination}
+					close={() => setDestination(undefined)}
+					refreshUsage={() =>
+						void client.invalidateQueries({
+							queryKey: ["vault", user.id, "usage"],
+						})
+					}
+					saved={(message) => {
+						setDestination(undefined);
+						go(destination);
+						setNotice(message);
+						void client.invalidateQueries({ queryKey: ["vault", user.id] });
+					}}
+				/>
+			)}
 			{action && root.data && current && (
 				<Editor
 					action={action}

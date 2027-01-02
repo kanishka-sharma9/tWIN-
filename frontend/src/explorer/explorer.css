@@ -342,3 +342,32 @@
 		margin-top: 6px;
 	}
 }
+
+.storage {
+	display: flex;
+	gap: 6px 16px;
+	flex-wrap: wrap;
+	align-items: center;
+	font-size: 13px;
+	margin-bottom: 14px;
+}
+.storage meter {
+	width: 100px;
+	accent-color: var(--primary);
+}
+.storage strong {
+	color: var(--primary);
+}
+.explorer input::file-selector-button {
+	color: var(--primary);
+	cursor: pointer;
+	font-weight: 600;
+	margin-right: 12px;
+}
+@media (max-width: 760px) {
+	.details .entry > span.file-size:not(.alter) {
+		display: block;
+		grid-column: 2;
+		grid-row: 1 / 3;
+	}
+}
